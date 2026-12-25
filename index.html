@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerConnect — Your Career Starts Here</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#home" onclick="showPage('home'); return false;">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </span>
+        <span class="brand-name">CareerConnect</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-link" data-page="companies" onclick="showPage('companies')">Companies</button>
+        <button class="nav-link" data-page="internships" onclick="showPage('internships')">Internships</button>
+        <button class="nav-link" data-page="placements" onclick="showPage('placements')">Placements</button>
+        <button class="nav-link" data-page="scholarships" onclick="showPage('scholarships')">Scholarships</button>
+        <button class="nav-link" data-page="courses" onclick="showPage('courses')">Courses</button>
+        <button class="nav-link" data-page="gate" onclick="showPage('gate')">GATE Preparation</button>
+        <button class="nav-link" data-page="resume" onclick="showPage('resume')">Resume Builder</button>
+      </nav>
+
+      <div class="nav-right">
+        <button class="btn-dashboard" onclick="showPage('dashboard')">Dashboard <span>→</span></button>
+        <button class="menu-toggle" onclick="toggleMenu()" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 1. HOME PAGE (Exact Base44 Hero) -->
+    <section id="page-home" class="page active">
+      <div class="hero-wrap">
+        <div class="hero-inner">
+          <!-- Left Column -->
+          <div class="hero-left">
+            <div class="eyebrow-pill">
+              <span class="sparkle">✦</span> Built for college students
+            </div>
+
+            <h1 class="hero-title">
+              Your career starts <span class="accent">here</span>, not after graduation.
+            </h1>
+
+            <p class="hero-sub">
+              Discover verified internships, placements, scholarships and courses. Build an ATS-friendly resume, prepare for aptitude and GATE, and never miss a deadline again.
+            </p>
+
+            <form class="hero-search-row" onsubmit="handleHeroSearch(event)">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input type="text" id="heroSearchInput" placeholder="Search internships, companies, skills..." />
+              </div>
+              <button type="submit" class="btn-explore">Start exploring</button>
+            </form>
+
+            <div class="hero-meta">
+              <span>🏢 67 verified companies</span>
+              <span>💼 52 live opportunities</span>
+              <span>🔔 Deadline reminders</span>
+            </div>
+          </div>
+
+          <!-- Right Column: Closing This Month Card -->
+          <div class="hero-right">
+            <div class="closing-card">
+              <div class="closing-head">
+                <h2>Closing this month</h2>
+                <span class="updated-pill">Updated today</span>
+              </div>
+
+              <div class="closing-list" id="heroClosingList"></div>
+
+              <div class="closing-stats">
+                <div class="cstat" onclick="showPage('companies')">
+                  <strong>67</strong>
+                  <span>Companies</span>
+                </div>
+                <div class="cstat" onclick="showPage('scholarships')">
+                  <strong>29</strong>
+                  <span>Scholarships</span>
+                </div>
+                <div class="cstat" onclick="showPage('courses')">
+                  <strong>26</strong>
+                  <span>Courses</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Access Section Below Fold -->
+      <div class="container section-block">
+        <div class="section-head">
+          <h2>Explore all modules</h2>
+          <p class="muted">Everything you need for internships, placements, GATE & aptitude in one place.</p>
+        </div>
+        <div class="grid-4">
+          <div class="quick-card" onclick="showPage('companies')">
+            <div class="q-icon">🏢</div>
+            <h3>Companies</h3>
+            <p>Verified recruiters, CTC ranges & hiring rounds</p>
+          </div>
+          <div class="quick-card" onclick="showPage('internships')">
+            <div class="q-icon">💼</div>
+            <h3>Internships</h3>
+            <p>Core ECE, EEE, ME, AI & Software roles</p>
+          </div>
+          <div class="quick-card" onclick="showPage('placements')">
+            <div class="q-icon">🎓</div>
+            <h3>Placements</h3>
+            <p>Government, campus & off-campus drives</p>
+          </div>
+          <div class="quick-card" onclick="showPage('scholarships')">
+            <div class="q-icon">🏆</div>
+            <h3>Scholarships</h3>
+            <p>Karnataka SSP, AICTE Pragati & Saksham</p>
+          </div>
+          <div class="quick-card" onclick="showPage('courses')">
+            <div class="q-icon">📚</div>
+            <h3>Courses</h3>
+            <p>NPTEL, IIT & skill certification tracks</p>
+          </div>
+          <div class="quick-card" onclick="showPage('gate')">
+            <div class="q-icon">⚙️</div>
+            <h3>GATE Preparation</h3>
+            <p>Branch-wise syllabus & weightage</p>
+          </div>
+          <div class="quick-card" onclick="showPage('aptitude')">
+            <div class="q-icon">🧠</div>
+            <h3>Aptitude Practice</h3>
+            <p>Instant answers, shortcuts & solutions</p>
+          </div>
+          <div class="quick-card" onclick="showPage('resume')">
+            <div class="q-icon">📄</div>
+            <h3>Resume Builder</h3>
+            <p>Single-column ATS-friendly PDF export</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. COMPANIES -->
+    <section id="page-companies" class="page container page-pad">
+      <div class="page-head-row">
+        <div>
+          <h1>Verified Companies</h1>
+          <p class="muted">Explore top recruiters, eligible branches, packages & hiring process</p>
+        </div>
+        <input type="text" id="compSearch" class="input search-sm" placeholder="Search company..." oninput="renderCompanies()" />
+      </div>
+      <div id="companiesGrid" class="grid-3"></div>
+    </section>
+
+    <!-- 3. INTERNSHIPS -->
+    <section id="page-internships" class="page container page-pad">
+      <div class="page-head">
+        <h1>Internships</h1>
+        <p class="muted">Filter live internships by branch, domain & mode</p>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="intSearch" class="input" placeholder="Search role, company, skill..." oninput="renderInternships()" />
+        <select id="intBranch" class="input" onchange="renderInternships()">
+          <option value="All">All Branches</option>
+          <option value="ECE">ECE</option>
+          <option value="CSE">CSE</option>
+          <option value="ISE">ISE</option>
+          <option value="EEE">EEE</option>
+          <option value="ME">ME</option>
+          <option value="CE">CE</option>
+        </select>
+        <select id="intMode" class="input" onchange="renderInternships()">
+          <option value="All">All Modes</option>
+          <option value="Remote">Remote</option>
+          <option value="Hybrid">Hybrid</option>
+          <option value="On-site">On-site</option>
+        </select>
+      </div>
+      <div id="internshipsGrid" class="grid-2"></div>
+    </section>
+
+    <!-- 4. PLACEMENTS -->
+    <section id="page-placements" class="page container page-pad">
+      <div class="page-head-row">
+        <div>
+          <h1>Placements & Off-Campus Drives</h1>
+          <p class="muted">Government jobs, GET roles & live off-campus hiring drives</p>
+        </div>
+        <select id="plcBranch" class="input search-sm" onchange="renderPlacements()">
+          <option value="All">All Branches</option>
+          <option value="ECE">ECE</option>
+          <option value="CSE">CSE</option>
+          <option value="EEE">EEE</option>
+          <option value="ME">ME</option>
+          <option value="CE">CE</option>
+        </select>
+      </div>
+      <div id="placementsGrid" class="grid-2"></div>
+    </section>
+
+    <!-- 5. SCHOLARSHIPS -->
+    <section id="page-scholarships" class="page container page-pad">
+      <div class="page-head">
+        <h1>Scholarships & Financial Aid</h1>
+        <p class="muted">Karnataka SSP, AICTE Pragati/Saksham & merit grants</p>
+      </div>
+      <div id="scholarshipsGrid" class="grid-2"></div>
+    </section>
+
+    <!-- 6. COURSES -->
+    <section id="page-courses" class="page container page-pad">
+      <div class="page-head">
+        <h1>NPTEL & Certification Courses</h1>
+        <p class="muted">Curated engineering & placement preparation courses</p>
+      </div>
+      <div id="coursesGrid" class="grid-2"></div>
+    </section>
+
+    <!-- 7. GATE PREPARATION -->
+    <section id="page-gate" class="page container page-pad">
+      <div class="page-head-row">
+        <div>
+          <h1>GATE Preparation</h1>
+          <p class="muted">Branch-wise exam pattern, subject weightage & core topics</p>
+        </div>
+        <div class="pill-group" id="gateTabs"></div>
+      </div>
+      <div id="gateContent"></div>
+    </section>
+
+    <!-- 8. APTITUDE PRACTICE -->
+    <section id="page-aptitude" class="page container page-pad">
+      <div class="page-head-row">
+        <div>
+          <h1>Aptitude Practice</h1>
+          <p class="muted">Instant evaluation with shortcut formulas & explanations</p>
+        </div>
+        <div class="score-pill">
+          <strong id="aptScoreLabel">0 / 0 Correct</strong>
+          <button class="btn-outline-dark" onclick="resetAptitude()">Reset</button>
+        </div>
+      </div>
+      <div class="pill-group" id="aptCats"></div>
+      <div id="aptitudeList" class="stack-list"></div>
+    </section>
+
+    <!-- 9. RESUME BUILDER -->
+    <section id="page-resume" class="page container page-pad">
+      <div class="page-head-row">
+        <div>
+          <h1>ATS Resume Builder</h1>
+          <p class="muted">Single-column recruiter-friendly resume with one-click PDF export</p>
+        </div>
+        <button class="btn-dashboard" onclick="window.print()">Export / Print PDF</button>
+      </div>
+      <div class="resume-grid">
+        <div class="card form-stack">
+          <h3>Edit Details</h3>
+          <div class="grid-2">
+            <input type="text" id="resName" class="input" placeholder="Full Name" oninput="updateResume()" />
+            <input type="text" id="resUsn" class="input" placeholder="VTU USN" oninput="updateResume()" />
+            <input type="email" id="resEmail" class="input" placeholder="Email" oninput="updateResume()" />
+            <input type="text" id="resPhone" class="input" placeholder="Phone" oninput="updateResume()" />
+          </div>
+          <input type="text" id="resLoc" class="input" placeholder="City, State" oninput="updateResume()" />
+          <textarea id="resObj" class="input" rows="2" placeholder="Career Objective" oninput="updateResume()"></textarea>
+          <textarea id="resEdu" class="input" rows="2" placeholder="Education" oninput="updateResume()"></textarea>
+          <textarea id="resSkills" class="input" rows="2" placeholder="Technical Skills" oninput="updateResume()"></textarea>
+          <textarea id="resProj" class="input" rows="3" placeholder="Projects" oninput="updateResume()"></textarea>
+          <textarea id="resCert" class="input" rows="2" placeholder="Certifications" oninput="updateResume()"></textarea>
+        </div>
+
+        <div class="resume-sheet" id="ats-resume-sheet">
+          <div class="res-head">
+            <h2 id="prevName">KEERTHANA K M</h2>
+            <p id="prevContact"></p>
+          </div>
+          <div class="res-sec"><h4>CAREER OBJECTIVE</h4><p id="prevObj"></p></div>
+          <div class="res-sec"><h4>EDUCATION</h4><p id="prevEdu"></p></div>
+          <div class="res-sec"><h4>TECHNICAL SKILLS</h4><p id="prevSkills"></p></div>
+          <div class="res-sec"><h4>PROJECTS</h4><p id="prevProj"></p></div>
+          <div class="res-sec"><h4>CERTIFICATIONS</h4><p id="prevCert"></p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. DASHBOARD -->
+    <section id="page-dashboard" class="page container page-pad">
+      <div class="card dash-banner">
+        <div>
+          <h1 id="dashName">Student Dashboard</h1>
+          <p id="dashSubtitle" class="muted">Save your profile to track bookmarks, applications & aptitude score</p>
+        </div>
+        <div class="dash-actions">
+          <button class="btn-outline-dark" onclick="showPage('aptitude')">Aptitude Practice</button>
+          <button class="btn-dashboard" onclick="showPage('login')">Edit Profile</button>
+        </div>
+      </div>
+
+      <div class="grid-3 kpi-row">
+        <div class="kpi-card"><div class="kpi-num" id="kpiBookmarks">0</div><div class="kpi-label">Saved Bookmarks</div></div>
+        <div class="kpi-card"><div class="kpi-num" id="kpiApplied">0</div><div class="kpi-label">Tracked Applications</div></div>
+        <div class="kpi-card"><div class="kpi-num" id="kpiScore">0 / 0</div><div class="kpi-label">Aptitude Score</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Saved Bookmarks</h3>
+          <div id="savedList" class="stack-list"></div>
+        </div>
+        <div class="card">
+          <h3>Tracked Applications</h3>
+          <div id="appliedList" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. STUDENT LOGIN / PROFILE -->
+    <section id="page-login" class="page container page-pad">
+      <div class="login-box card form-stack">
+        <h1>Student Profile</h1>
+        <p class="muted">Your data is saved locally (and syncs to Supabase if configured)</p>
+        <form onsubmit="saveStudentProfile(event)" class="form-stack">
+          <input type="text" id="loginName" class="input" required placeholder="Full Name" />
+          <div class="grid-2">
+            <input type="text" id="loginUsn" class="input" required placeholder="VTU USN (e.g. 4PS25EC061)" />
+            <select id="loginBranch" class="input">
+              <option value="ECE">ECE</option>
+              <option value="CSE">CSE</option>
+              <option value="ISE">ISE</option>
+              <option value="EEE">EEE</option>
+              <option value="ME">ME</option>
+              <option value="CE">CE</option>
+              <option value="AIML">AIML</option>
+            </select>
+          </div>
+          <div class="grid-2">
+            <input type="text" id="loginSem" class="input" value="3rd Sem" placeholder="Semester" />
+            <input type="text" id="loginCollege" class="input" value="P.E.S. College of Engineering, Mandya" placeholder="College" />
+          </div>
+          <button type="submit" class="btn-dashboard full">Save Profile & Open Dashboard →</button>
+        </form>
+        <button type="button" class="btn-danger full" id="logoutBtn" onclick="logoutStudent()" style="display:none;">Sign Out</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    CareerConnect — Built for college students | Dept. of ECE, P.E.S. College of Engineering, Mandya
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
