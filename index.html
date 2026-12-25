@@ -98,15 +98,20 @@
     <!-- PUBLIC TOP NAVBAR -->
     <header id="publicHeader" class="top-nav">
       <div class="nav-inner">
-        <a href="#home" class="brand" data-route="home">
-          <div class="logo-icon">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
-              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
-            </svg>
-          </div>
-          <div class="logo-text">Career<span>Connect</span></div>
-        </a>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button type="button" class="icon-btn back-btn" id="publicBackBtn" title="Go back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <a href="#home" class="brand" data-route="home">
+            <div class="logo-icon">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+            </div>
+            <div class="logo-text">Career<span>Connect</span></div>
+          </a>
+        </div>
         <nav class="nav-links" id="publicNavLinks">
           <a href="#companies" data-route="companies">Companies</a>
           <a href="#internships" data-route="internships">Internships</a>
@@ -183,7 +188,12 @@
 
       <div class="workspace-main">
         <header class="workspace-topbar">
-          <button class="btn-link" data-route="home">Visit public site</button>
+          <div style="display:flex;align-items:center;gap:10px">
+            <button type="button" class="icon-btn back-btn" id="sideBackBtn" title="Go back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            </button>
+            <button class="btn-link" data-route="home">Visit public site</button>
+          </div>
           <div class="topbar-right">
             <button class="icon-btn" data-route="notifications" title="Notifications" id="topBellBtn"></button>
             <button type="button" class="user-pill" data-route="profile" title="Create or edit Student Profile">

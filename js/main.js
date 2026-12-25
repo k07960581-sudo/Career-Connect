@@ -14,6 +14,22 @@ import { renderProfile, renderApplications, renderBookmarks, renderNotifications
 import { renderAdmin } from "./admin.js";
 
 const WORKSPACE_ROUTES = ["gate", "aptitude", "resume", "applications", "bookmarks", "notifications", "profile", "admin"];
+const routeHistory = [];
+
+function updateBackButtons() {
+  const disabled = routeHistory.length <= 1;
+  const pubBtn = document.getElementById("publicBackBtn");
+  const sideBtn = document.getElementById("sideBackBtn");
+  if (pubBtn) pubBtn.disabled = disabled;
+  if (sideBtn) sideBtn.disabled = disabled;
+}
+
+function goBack() {
+  if (routeHistory.length <= 1) return;
+  routeHistory.pop();
+  const prev = routeHistory[routeHistory.length - 1];
+  navigate(prev, false);
+}
 
 function buildSidebar() {
   document.getElementById("topBellBtn").innerHTML = ICONS.bell;
@@ -42,12 +58,18 @@ function enterApp(initialRoute = "home") {
   const u = state.user || { name: "Student" };
   document.getElementById("userNameLabel").textContent = u.name;
   document.getElementById("userAvatar").textContent = (u.name[0] || "S").toUpperCase();
-  navigate(initialRoute);
+  routeHistory.length = 0;
+  navigate(initialRoute, true);
 }
 
-function navigate(route) {
+function navigate(route, pushHistory = true) {
   clearInterval(state.quizTimer);
   const r = (route || "home").replace("#", "");
+  if (pushHistory && routeHistory[routeHistory.length - 1] !== r) {
+    routeHistory.push(r);
+  }
+  updateBackButtons();
+
   const isWorkspace = WORKSPACE_ROUTES.includes(r);
   document.getElementById("publicHeader").classList.toggle("hidden", isWorkspace);
   document.getElementById("publicMain").classList.toggle("hidden", isWorkspace);
@@ -104,6 +126,8 @@ document.addEventListener("click", e => {
   }
 });
 
+document.getElementById("publicBackBtn")?.addEventListener("click", goBack);
+document.getElementById("sideBackBtn")?.addEventListener("click", goBack);
+
 buildSidebar();
 initAuth(enterApp);
-if (state.user) enterApp("home");

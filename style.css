@@ -280,3 +280,5 @@ a { text-decoration: none; color: inherit; }
   .grid-3, .grid-2, .grid-4, .grid-5, .form-row, .footer-inner { grid-template-columns: 1fr; }
   .hero h1 { font-size: 34px; }
 }
+.back-btn { flex-shrink: 0; }
+.back-btn:disabled { opacity: 0.4; cursor: not-allowed; }
