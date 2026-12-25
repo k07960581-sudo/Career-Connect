@@ -24,6 +24,13 @@ const WAVEFORMS = {
     <path d="M20 55 Q60 5 100 55 T180 55 T260 55 T340 55" fill="none" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4"/>
     <path d="M20 55 L42 30 L78 30 L100 55 Q140 105 180 55 L202 30 L238 30 L260 55 Q300 105 340 55" fill="none" stroke="#2563eb" stroke-width="2.5"/>
     <text x="45" y="23" font-size="10" fill="#2563eb">Clipped at +Vref</text>
+  </svg>`,
+  step: `<svg viewBox="0 0 360 110" width="100%" style="max-width:420px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px">
+    <line x1="20" y1="85" x2="340" y2="85" stroke="#94a3b8"/>
+    <line x1="40" y1="12" x2="40" y2="98" stroke="#94a3b8"/>
+    <polyline points="20,85 90,85 90,30 330,30" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+    <text x="52" y="24" font-size="10" fill="#7c3aed">u(t) = 1 for t ≥ 0</text>
+    <text x="315" y="99" font-size="10" fill="#475569">t</text>
   </svg>`
 };
 
@@ -38,8 +45,8 @@ export const GATE_CURRICULUM = [
         name: "Networks, Signals & Systems",
         concepts: [
           {
-            level: "Basic", title: "KCL, KVL & Nodal Analysis",
-            explanation: "Kirchhoff's Current Law (KCL) states that the algebraic sum of currents entering a node is zero (conservation of charge). Kirchhoff's Voltage Law (KVL) states that the algebraic sum of voltages around a closed loop is zero (conservation of energy).",
+            level: "Basic", title: "1. KCL, KVL & Nodal Analysis",
+            explanation: "Kirchhoff's Current Law (KCL) states that the algebraic sum of currents entering a node is zero (charge conservation). Kirchhoff's Voltage Law (KVL) states that the algebraic sum of voltages around a closed loop is zero (energy conservation).",
             derivation: "At node V: (V - V1)/R1 + (V - V2)/R2 + V/R3 = 0\nMultiply by LCM and solve directly for node voltage V.",
             formulas: "Σ I_in = Σ I_out\nΣ V_loop = 0\nI = V / R",
             shortcut: "When a circuit has fewer nodes than meshes, pick Nodal Analysis. Set the node connected to the maximum branches as ground.",
@@ -48,14 +55,34 @@ export const GATE_CURRICULUM = [
             exp: "KCL directly represents conservation of electric charge at a node."
           },
           {
-            level: "Intermediate", title: "Thevenin & Maximum Power Transfer",
-            explanation: "Any linear two-terminal network can be replaced by a single voltage source Vth in series with resistance Rth. For maximum power transfer to a load in DC circuits, RL must equal Rth.",
+            level: "Basic", title: "2. Unit Step, Impulse & Ramp Signals",
+            explanation: "Elementary continuous-time signals form the building blocks for LTI system analysis. Unit step u(t) = 1 for t ≥ 0, unit impulse δ(t) has unit area at t = 0, and unit ramp r(t) = t·u(t).",
+            derivation: "d/dt [u(t)] = δ(t)\n∫_{-∞}^{t} δ(τ) dτ = u(t)\n∫_{-∞}^{t} u(τ) dτ = t·u(t) = r(t)",
+            formulas: "u(t) = 1 (t ≥ 0), 0 (t < 0)\n∫_{-∞}^{∞} δ(t) dt = 1\nr(t) = t·u(t)",
+            shortcut: "Differentiating a ramp gives a step; differentiating a step gives an impulse; integrating goes the reverse way.",
+            waveform: "step",
+            q: "The derivative of a unit step signal u(t) is:", opts: ["Ramp r(t)", "Impulse δ(t)", "Step u(t)", "0"], ans: 1,
+            exp: "d/dt[u(t)] = δ(t)."
+          },
+          {
+            level: "Intermediate", title: "3. Thevenin, Norton & Maximum Power Transfer",
+            explanation: "Any linear two-terminal network can be replaced by a single voltage source Vth in series with Rth (Thevenin) or current source In in parallel with Rn (Norton). Maximum DC power transfers to RL when RL = Rth.",
             derivation: "P_L = I² R_L = (V_th / (R_th + R_L))² · R_L\nSet dP_L/dR_L = 0 ⇒ R_L = R_th\nSubstitute back ⇒ P_max = V_th² / (4 R_th)",
             formulas: "P_max (DC) = V_th² / (4 R_th)\nZ_L (AC) = Z_th*\nEfficiency at max power = 50%",
             shortcut: "For Rth, deactivate independent sources (short voltage sources, open current sources). Leave dependent sources active and apply a 1 V test source.",
             waveform: "",
             q: "If Vth = 12 V and Rth = 6 Ω, what is P_max in DC?", opts: ["4 W", "6 W", "12 W", "24 W"], ans: 1,
             exp: "P_max = 12² / (4 × 6) = 144 / 24 = 6 W."
+          },
+          {
+            level: "Advanced", title: "4. Laplace & Fourier Transform Properties",
+            explanation: "Laplace transform converts differential equations into algebraic equations in the s-domain (s = σ + jω). Fourier transform evaluates the frequency spectrum on the jω-axis when ROC includes it.",
+            derivation: "L{e^{-at} u(t)} = ∫_0^{∞} e^{-(s+a)t} dt = 1 / (s + a), for Re(s) > -a\nTime shift: L{x(t - t_0) u(t - t_0)} = e^{-s t_0} X(s)",
+            formulas: "L{t^n u(t)} = n! / s^{n+1}\nDifferentiation: L{dx/dt} = sX(s) - x(0^-)\nConvolution: x(t) * h(t) ⇔ X(s)H(s)",
+            shortcut: "Right-sided signals have right-half-plane ROC (Re(s) > σ_max); left-sided signals have left-half-plane ROC (Re(s) < σ_min).",
+            waveform: "",
+            q: "The Laplace transform of t·u(t) is:", opts: ["1/s", "1/s²", "2/s³", "1/(s+1)"], ans: 1,
+            exp: "Using L{t^n u(t)} = n!/s^{n+1} with n = 1 gives 1!/s² = 1/s²."
           }
         ]
       },
@@ -63,9 +90,9 @@ export const GATE_CURRICULUM = [
         name: "Analog Circuits",
         concepts: [
           {
-            level: "Basic", title: "Precision Clippers & Clampers",
+            level: "Basic", title: "5. Precision Clippers & Clampers",
             explanation: "Clippers remove a portion of the input waveform above or below a reference level. Clampers shift the DC level of a periodic waveform using a diode and capacitor with RC >> T.",
-            derivation: "For a positive clipper with Vref and silicon diode (Vγ = 0.7 V):\nClipping level = Vref + 0.7 V\nIn a precision op-amp clipper, diode drop is divided by open-loop gain A_OL.",
+            derivation: "For a positive clipper with Vref and diode drop Vγ:\nClipping level = Vref + Vγ\nIn a precision op-amp clipper, diode drop is divided by open-loop gain A_OL.",
             formulas: "V_out(clip) = V_ref + V_γ\nV_out(clamp) = V_in ± V_m\nCondition: R·C ≥ 10·T",
             shortcut: "For clampers, find the input half-cycle where the diode is forward-biased first; the capacitor charges to peak Vm in that cycle.",
             waveform: "clipper",
@@ -73,7 +100,17 @@ export const GATE_CURRICULUM = [
             exp: "RC >> T keeps the capacitor voltage nearly constant during the reverse-biased period."
           },
           {
-            level: "Advanced", title: "Schmitt Trigger & Hysteresis",
+            level: "Intermediate", title: "6. BJT Biasing & Small-Signal Amplifiers",
+            explanation: "DC biasing sets the Q-point in the active region so the transistor amplifies without clipping. Small-signal models (r_π, g_m, r_o) analyze AC gain and input/output impedance.",
+            derivation: "Transconductance: g_m = I_C / V_T (V_T ≈ 26 mV at room temp)\nBase-emitter resistance: r_π = β / g_m = β·V_T / I_C",
+            formulas: "g_m = I_C / V_T\nr_π = β / g_m\nA_v(CE) ≈ -g_m (R_C || R_L)",
+            shortcut: "CE has high voltage gain and 180° phase inversion; CC (emitter follower) has gain ≈ 1 and high input resistance.",
+            waveform: "sine",
+            q: "At room temperature, if collector current I_C = 2.6 mA, transconductance g_m is:", opts: ["10 mA/V", "50 mA/V", "100 mA/V", "26 mA/V"], ans: 2,
+            exp: "g_m = I_C / V_T = 2.6 mA / 26 mV = 100 mA/V."
+          },
+          {
+            level: "Advanced", title: "7. Schmitt Trigger & Hysteresis",
             explanation: "A Schmitt trigger uses positive feedback to create two threshold voltages: Upper Trigger Point (UTP) and Lower Trigger Point (LTP). Hysteresis provides noise immunity.",
             derivation: "V+ = (V_in · R2 + V_out · R1) / (R1 + R2)\nSet V+ = 0 ⇒ UTP = +V_sat · (R1 / R2), LTP = -V_sat · (R1 / R2)",
             formulas: "V_H (Hysteresis) = UTP - LTP = 2 · V_sat · (R1 / R2)",
@@ -88,13 +125,23 @@ export const GATE_CURRICULUM = [
         name: "Digital Circuits",
         concepts: [
           {
-            level: "Basic", title: "Ripple & Mod-N Counters",
-            explanation: "Asynchronous (ripple) counters feed the output of one flip-flop as the clock to the next. A Mod-N counter cycles through N unique states before resetting.",
+            level: "Basic", title: "8. Boolean Algebra, De Morgan & K-Maps",
+            explanation: "Boolean algebra simplifies logic expressions using postulates and De Morgan's theorems. K-Maps group adjacent minterms (1, 2, 4, 8) to obtain minimal SOP or POS expressions.",
+            derivation: "De Morgan's Law: (A + B)' = A'·B' and (A·B)' = A' + B'\nEach group of 2^k adjacent 1s in an n-variable K-map eliminates k variables.",
+            formulas: "Max minterms for n variables = 2^n\nConsensus theorem: AB + A'C + BC = AB + A'C",
+            shortcut: "Always wrap around edges of the K-map and form the largest possible power-of-2 groups first.",
+            waveform: "",
+            q: "By De Morgan's theorem, (X·Y)' is equal to:", opts: ["X' + Y'", "X'·Y'", "X + Y'", "X' + Y"], ans: 0,
+            exp: "Complement of a product equals the sum of complements: X' + Y'."
+          },
+          {
+            level: "Advanced", title: "9. Flip-Flops & Mod-N Counters",
+            explanation: "Sequential circuits depend on present inputs and past state stored in flip-flops. A Mod-N counter cycles through N unique states before resetting.",
             derivation: "n flip-flops produce at most 2ⁿ states.\nSo for N states: 2ⁿ ≥ N ⇒ n = ceil(log₂(N)).",
             formulas: "n ≥ log₂(N)\nf_out = f_clk / N\nMax ripple delay = n · t_pd",
             shortcut: "For Mod-5, 2² = 4 < 5 ≤ 8 = 2³ ⇒ 3 flip-flops. Reset on state 5 (101) with NAND on Q2 and Q0.",
             waveform: "",
-            q: "How many flip-flops are required for a Mod-5 counter?", opts: ["2", "3", "4", "5"], ans: 1,
+            q: "How many flip-flops are required to build a Mod-5 counter?", opts: ["2", "3", "4", "5"], ans: 1,
             exp: "2³ = 8 ≥ 5, so 3 flip-flops are required."
           }
         ]
@@ -116,7 +163,7 @@ export const GATE_CURRICULUM = [
         name: "Algorithms",
         concepts: [
           {
-            level: "Basic", title: "Asymptotic Complexity & Master Theorem",
+            level: "Basic", title: "10. Asymptotic Complexity & Master Theorem",
             explanation: "Big-O gives an upper bound, Omega a lower bound, and Theta a tight bound. Master Theorem directly solves divide-and-conquer recurrences.",
             derivation: "T(n) = aT(n/b) + Θ(n^d)\n• d < log_b(a) ⇒ Θ(n^{log_b a})\n• d = log_b(a) ⇒ Θ(n^d log n)\n• d > log_b(a) ⇒ Θ(n^d)",
             formulas: "Merge Sort: T(n) = 2T(n/2) + n = Θ(n log n)\nBinary Search: T(n) = T(n/2) + 1 = Θ(log n)",
@@ -124,67 +171,41 @@ export const GATE_CURRICULUM = [
             waveform: "",
             q: "Time complexity of T(n) = 2T(n/2) + n is:", opts: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"], ans: 1,
             exp: "Master Theorem Case 2 gives Θ(n log n)."
+          },
+          {
+            level: "Intermediate", title: "11. Sorting Lower Bound & Heapify",
+            explanation: "Comparison-based sorting has an Ω(n log n) lower bound in the worst case. Binary heaps build in linear O(n) time bottom-up.",
+            derivation: "A decision tree for sorting n elements has n! leaves.\n2^h ≥ n! ⇒ h ≥ log₂(n!) = Ω(n log n).",
+            formulas: "Build-Heap time = Θ(n)\nExtract-Min / Insert = O(log n)",
+            shortcut: "Building a heap bottom-up takes O(n), not O(n log n), because most nodes are near the bottom.",
+            waveform: "",
+            q: "Building a binary heap from n unsorted elements takes:", opts: ["O(n log n)", "Θ(n)", "O(n²)", "O(log n)"], ans: 1,
+            exp: "Bottom-up heapify runs in Θ(n) time."
+          }
+        ]
+      },
+      {
+        name: "Operating Systems",
+        concepts: [
+          {
+            level: "Advanced", title: "12. CPU Scheduling & Paging EAT",
+            explanation: "Non-preemptive SJF minimizes average waiting time. Paging uses TLB to speed up virtual-to-physical address translation.",
+            derivation: "Effective Access Time (EAT) with TLB hit ratio α:\nEAT = α(t_TLB + t_mem) + (1 - α)(t_TLB + 2·t_mem)",
+            formulas: "WT = TAT - BT\nEAT = α(t_TLB + t_mem) + (1 - α)(t_TLB + 2·t_mem)",
+            shortcut: "Belady's anomaly can occur in FIFO page replacement, but never in stack algorithms like LRU.",
+            waveform: "",
+            q: "Paging eliminates which type of memory fragmentation?", opts: ["Internal fragmentation", "External fragmentation", "Both", "None"], ans: 1,
+            exp: "Any free physical frame can hold any page, removing external fragmentation."
           }
         ]
       },
       { name: "Programming & Data Structures", concepts: [] },
-      { name: "Operating Systems", concepts: [] },
       { name: "Databases (DBMS)", concepts: [] },
       { name: "Computer Networks", concepts: [] },
       { name: "Computer Organization & Architecture", concepts: [] },
       { name: "Theory of Computation", concepts: [] },
       { name: "Compiler Design", concepts: [] },
       { name: "Digital Logic", concepts: [] },
-      { name: "Engineering Mathematics", concepts: [] }
-    ]
-  },
-  {
-    code: "EEE", paper: "GATE EE", color: "#d97706",
-    name: "Electrical and Electronics Engineering",
-    desc: "Circuits, Machines, Power Systems, Power Electronics, Control and Measurements.",
-    qpUrl: "https://gate2026.iitg.ac.in/download.html",
-    subjects: [
-      { name: "Electric Circuits", concepts: [] },
-      { name: "Electrical Machines", concepts: [] },
-      { name: "Power Systems", concepts: [] },
-      { name: "Power Electronics", concepts: [] },
-      { name: "Control Systems", concepts: [] },
-      { name: "Signals and Systems", concepts: [] },
-      { name: "Electromagnetic Fields", concepts: [] },
-      { name: "Measurements", concepts: [] },
-      { name: "Analog & Digital Electronics", concepts: [] },
-      { name: "Engineering Mathematics", concepts: [] }
-    ]
-  },
-  {
-    code: "ME", paper: "GATE ME", color: "#334155",
-    name: "Mechanical Engineering",
-    desc: "Thermodynamics, SOM, Fluid Mechanics, Heat Transfer, TOM and Manufacturing.",
-    qpUrl: "https://gate2026.iitg.ac.in/download.html",
-    subjects: [
-      { name: "Thermodynamics", concepts: [] },
-      { name: "Fluid Mechanics", concepts: [] },
-      { name: "Heat Transfer", concepts: [] },
-      { name: "Strength of Materials", concepts: [] },
-      { name: "Theory of Machines", concepts: [] },
-      { name: "Machine Design", concepts: [] },
-      { name: "Manufacturing Engineering", concepts: [] },
-      { name: "Engineering Mathematics", concepts: [] }
-    ]
-  },
-  {
-    code: "CE", paper: "GATE CE", color: "#059669",
-    name: "Civil Engineering",
-    desc: "Structures, Geotechnical, Hydraulics, Environment, Transportation and Geomatics.",
-    qpUrl: "https://gate2026.iitg.ac.in/download.html",
-    subjects: [
-      { name: "Structural Analysis", concepts: [] },
-      { name: "Solid Mechanics", concepts: [] },
-      { name: "Geotechnical Engineering", concepts: [] },
-      { name: "Environmental Engineering", concepts: [] },
-      { name: "Transportation Engineering", concepts: [] },
-      { name: "Fluid Mechanics & Hydraulics", concepts: [] },
-      { name: "Geomatics (Surveying)", concepts: [] },
       { name: "Engineering Mathematics", concepts: [] }
     ]
   }
@@ -248,7 +269,7 @@ export function renderGate() {
           <div class="card card-hover quick-card" data-sub="${si}">
             <div>
               <div class="card-title">${sub.name}</div>
-              <div class="card-sub">${sub.concepts.length ? sub.concepts.length + " concept(s)" : "Syllabus added · notes coming soon"}</div>
+              <div class="card-sub">${sub.concepts.length ? sub.concepts.length + " concepts" : "Syllabus added · notes coming soon"}</div>
             </div>
             ${ICONS.arrow}
           </div>

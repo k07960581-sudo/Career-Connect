@@ -129,5 +129,7 @@ document.addEventListener("click", e => {
 document.getElementById("publicBackBtn")?.addEventListener("click", goBack);
 document.getElementById("sideBackBtn")?.addEventListener("click", goBack);
 
+localStorage.removeItem("cc_user");
+state.user = null;
 buildSidebar();
 initAuth(enterApp);
