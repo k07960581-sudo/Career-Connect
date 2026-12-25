@@ -83,7 +83,7 @@ const APTITUDE_TESTS = [
 const FAQS = [
   { cat: "REGISTRATION AND LOGIN", items: [
     ["Do I need an account to browse opportunities?", "No, you can continue as a guest to browse listings, or create a free student account to save bookmarks, track applications, and build your resume."],
-    ["How do I create an account?", "Click Create Account on the opening screen and enter your name, email, branch, and graduation year."]
+    ["How do I create an account?", "Use Continue with Google or fill in your name, email, branch, graduation year, and password on the Create Account tab."]
   ]},
   { cat: "RESUME BUILDER", items: [
     ["Do I have to upload a PDF resume?", "No. You can type your details directly inside CareerConnect and print/export a clean ATS-friendly PDF anytime."],
@@ -115,13 +115,17 @@ const state = {
     sslc: "Adarsha Vidyalaya R.M.S.A Gundlupet · KSEAB · 2023 · 86%",
     puc: "BGS Girls PU College · PCMB · 2025 · 90%",
     degree: "B.E., ECE · PES College of Engineering, Mandya · 2025–2029",
+    skillList: ["C Programming", "Python", "HTML", "CSS", "JavaScript", "SQL", "PostgreSQL", "Arduino", "ESP32"],
     skills: "C Programming, Python, HTML, CSS, JavaScript, SQL, PostgreSQL, Arduino, ESP32",
     projects: "AgroTech — Smart agriculture solution integrating ESP32 sensors with AI recommendations\nCareerConnect — Student career portal with internships, placements, GATE & resume builder",
-    experience: "Technical Intern — SunEx Technologies (Docker, PostgreSQL, Linux/WSL)\nTeam Lead — SkillConnect (Curriculum design & web portal integration)"
+    experience: "Technical Intern — SunEx Technologies (Docker, PostgreSQL, Linux/WSL)\nTeam Lead — SkillConnect (Curriculum design & web portal integration)",
+    certifications: "",
+    achievements: "",
+    workshops: "",
+    languages: "English, Kannada, Hindi"
   }))
 };
 
-const PUBLIC_ROUTES = ["home", "companies", "internships", "placements", "scholarships", "courses", "faq", "contact"];
 const WORKSPACE_ROUTES = ["gate", "aptitude", "resume", "applications", "bookmarks", "notifications", "profile", "admin"];
 
 function saveState() {
@@ -152,14 +156,14 @@ function initAuth() {
     });
   });
 
-  document.getElementById("signinForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const email = document.getElementById("signinEmail").value.trim();
+  document.getElementById("googleAuthBtn").addEventListener("click", () => {
+    const email = prompt("Enter your Google email (demo mode):", "student@gmail.com");
+    if (!email) return;
     const name = email.split("@")[0];
-    state.user = { name, email, branch: "ECE", year: "2029", isAdmin: email === "admin@careerconnect.in" };
+    state.user = { name, email, branch: "ECE", year: "2029", isAdmin: email === "admin@careerconnect.in", provider: "google" };
     localStorage.setItem("cc_user", JSON.stringify(state.user));
     enterApp("home");
-    showToast(`Welcome back, ${name}!`);
+    showToast(`Signed in with Google as ${name}!`);
   });
 
   document.getElementById("signupForm").addEventListener("submit", e => {
@@ -177,20 +181,28 @@ function initAuth() {
     showToast(`Account created! Welcome, ${name}`);
   });
 
+  document.getElementById("signinForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const email = document.getElementById("signinEmail").value.trim();
+    const name = email.split("@")[0];
+    state.user = { name, email, branch: "ECE", year: "2029", isAdmin: email === "admin@careerconnect.in" };
+    localStorage.setItem("cc_user", JSON.stringify(state.user));
+    enterApp("home");
+    showToast(`Welcome back, ${name}!`);
+  });
+
   document.getElementById("guestContinueBtn").addEventListener("click", () => {
     state.user = { name: "Guest Student", email: "guest@careerconnect.in", branch: "ECE", year: "2029", isAdmin: false };
     localStorage.setItem("cc_user", JSON.stringify(state.user));
     enterApp("home");
   });
 
-  const logout = () => {
+  document.getElementById("logoutBtnSide").addEventListener("click", () => {
     localStorage.removeItem("cc_user");
     state.user = null;
     document.getElementById("appShell").classList.add("hidden");
     document.getElementById("authScreen").classList.remove("hidden");
-  };
-  document.getElementById("logoutBtnTop").addEventListener("click", logout);
-  document.getElementById("logoutBtnSide").addEventListener("click", logout);
+  });
 }
 
 function enterApp(initialRoute = "home") {
@@ -337,9 +349,7 @@ function renderHome() {
         <div><div class="eyebrow">LATEST</div><h2 class="section-title">Fresh internships</h2><p class="section-sub">Roles added and re-verified from official company career pages.</p></div>
         <button class="btn-link" data-route="internships">View all →</button>
       </div>
-      <div class="grid-3">
-        ${INTERNSHIPS.slice(3,6).map(i => opportunityCard(i, i.stipend)).join("")}
-      </div>
+      <div class="grid-3">${INTERNSHIPS.slice(3,6).map(i => opportunityCard(i, i.stipend)).join("")}</div>
     </div>
 
     <div class="container">
@@ -347,9 +357,7 @@ function renderHome() {
         <div><div class="eyebrow">PLACEMENTS</div><h2 class="section-title">Placement &amp; job opportunities</h2><p class="section-sub">Campus recruitment, off-campus drives and government recruitment.</p></div>
         <button class="btn-link" data-route="placements">View all →</button>
       </div>
-      <div class="grid-3">
-        ${PLACEMENTS.slice(5,8).map(p => opportunityCard(p, p.ctc)).join("")}
-      </div>
+      <div class="grid-3">${PLACEMENTS.slice(5,8).map(p => opportunityCard(p, p.ctc)).join("")}</div>
     </div>
 
     <div class="container">
@@ -410,8 +418,8 @@ function renderHome() {
     <div class="container">
       <div class="cta-box">
         <div>
-          <h2 class="section-title" style="margin-bottom:10px">Create your free student account</h2>
-          <p class="page-subtitle">Build an ATS-friendly resume inside CareerConnect, discover internships, scholarships and openings, bookmark what matters and track every application in one place.</p>
+          <h2 class="section-title" style="margin-bottom:10px">Build your ATS-friendly resume</h2>
+          <p class="page-subtitle">Create and edit your resume directly inside CareerConnect, discover internships, scholarships and openings, bookmark what matters and track every application in one place.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn btn-primary" data-route="resume">Open Resume Builder</button>
             <button class="btn btn-outline" data-route="profile">Student Profile</button>
@@ -435,10 +443,7 @@ function opportunityCard(item, pay) {
       <div class="card-head">
         <div class="card-title-row">
           <div class="icon-box">${item.init}</div>
-          <div>
-            <div class="card-title">${item.role}</div>
-            <div class="card-sub">${item.company}</div>
-          </div>
+          <div><div class="card-title">${item.role}</div><div class="card-sub">${item.company}</div></div>
         </div>
         <button class="bookmark-btn ${saved ? 'saved' : ''}" data-bookmark="${item.id}" title="Bookmark">${saved ? '★' : '☆'}</button>
       </div>
@@ -759,42 +764,132 @@ function renderAptitude() {
 
 function renderResume() {
   const r = state.resume;
+  if (!Array.isArray(r.skillList)) {
+    r.skillList = (r.skills || "").split(",").map(s => s.trim()).filter(Boolean);
+  }
+
   document.getElementById("workspaceContent").innerHTML = `
     <div class="section-head no-print">
-      <div><div class="eyebrow">RESUME BUILDER</div><h1 class="page-title">Build your resume inside CareerConnect</h1></div>
+      <div>
+        <div class="eyebrow">RESUME BUILDER</div>
+        <h1 class="page-title">Build your resume inside CareerConnect</h1>
+        <p class="card-sub">Describe each experience in your own words — one point per line becomes a clean bullet on the resume.</p>
+      </div>
       <div style="display:flex;gap:8px;align-items:center">
         <span class="tag tag-green">85% complete</span>
         <button class="btn btn-outline btn-sm" onclick="window.print()">↓ PDF</button>
         <button class="btn btn-primary btn-sm" id="saveResumeBtn">Save resume</button>
       </div>
     </div>
+
     <div class="resume-layout">
       <div class="resume-form-col" style="display:flex;flex-direction:column;gap:16px">
         <div class="card">
           <h3>Personal information</h3>
           <div class="form-row">
-            <div class="form-group"><label>Full name</label><input id="rName" value="${r.name}" /></div>
-            <div class="form-group"><label>Email</label><input id="rEmail" value="${r.email}" /></div>
-            <div class="form-group"><label>Phone</label><input id="rPhone" value="${r.phone}" /></div>
-            <div class="form-group"><label>Location</label><input id="rLoc" value="${r.location}" /></div>
-            <div class="form-group"><label>LinkedIn</label><input id="rLinked" value="${r.linkedin}" /></div>
-            <div class="form-group"><label>GitHub</label><input id="rGit" value="${r.github}" /></div>
+            <div class="form-group"><label>Full name</label><input id="rName" value="${r.name || ""}" /></div>
+            <div class="form-group"><label>Email</label><input id="rEmail" value="${r.email || ""}" /></div>
+            <div class="form-group"><label>Phone</label><input id="rPhone" value="${r.phone || ""}" /></div>
+            <div class="form-group"><label>Location</label><input id="rLoc" value="${r.location || ""}" /></div>
+            <div class="form-group"><label>LinkedIn</label><input id="rLinked" value="${r.linkedin || ""}" /></div>
+            <div class="form-group"><label>GitHub</label><input id="rGit" value="${r.github || ""}" /></div>
           </div>
         </div>
-        <div class="card"><h3>Career objective</h3><div class="form-group"><textarea id="rObj" rows="3">${r.objective}</textarea></div></div>
+
+        <div class="card">
+          <h3>Career objective</h3>
+          <div class="form-group"><textarea id="rObj" rows="3">${r.objective || ""}</textarea></div>
+        </div>
+
         <div class="card">
           <h3>Education</h3>
-          <div class="form-group"><label>SSLC (Class 10)</label><input id="rSslc" value="${r.sslc}" /></div>
-          <div class="form-group"><label>PUC / Diploma (Class 12)</label><input id="rPuc" value="${r.puc}" /></div>
-          <div class="form-group"><label>Degree (B.E. / B.Tech)</label><input id="rDeg" value="${r.degree}" /></div>
+          <div class="form-group"><label>SSLC (Class 10)</label><input id="rSslc" value="${r.sslc || ""}" /></div>
+          <div class="form-group"><label>PUC / Diploma (Class 12)</label><input id="rPuc" value="${r.puc || ""}" /></div>
+          <div class="form-group"><label>Degree (B.E. / B.Tech)</label><input id="rDeg" value="${r.degree || ""}" /></div>
         </div>
-        <div class="card"><h3>Technical skills</h3><div class="form-group"><input id="rSkills" value="${r.skills}" /></div></div>
-        <div class="card"><h3>Projects (one per line)</h3><div class="form-group"><textarea id="rProj" rows="3">${r.projects}</textarea></div></div>
-        <div class="card"><h3>Internships &amp; Experience (one per line)</h3><div class="form-group"><textarea id="rExp" rows="3">${r.experience}</textarea></div></div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <h3>Technical skills</h3>
+              <p class="card-sub">Add one skill name per row. They print as a comma-separated list.</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="addSkillBtn">+ Add skill</button>
+          </div>
+          <div id="skillsContainer" style="display:flex;flex-direction:column;gap:10px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Projects (one point per line)</h3>
+          <div class="form-group"><textarea id="rProj" rows="4">${r.projects || ""}</textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>Internships &amp; Work experience (one point per line)</h3>
+          <div class="form-group"><textarea id="rExp" rows="4">${r.experience || ""}</textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>Certifications (one per line)</h3>
+          <div class="form-group"><textarea id="rCerts" rows="3">${r.certifications || ""}</textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>Hackathons &amp; Achievements (one per line)</h3>
+          <div class="form-group"><textarea id="rAch" rows="3">${r.achievements || ""}</textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>Workshops, Activities &amp; Training (one per line)</h3>
+          <div class="form-group"><textarea id="rWork" rows="3">${r.workshops || ""}</textarea></div>
+        </div>
+
+        <div class="card">
+          <h3>Languages known</h3>
+          <div class="form-group"><input id="rLang" value="${r.languages || ""}" placeholder="e.g. English, Kannada, Hindi" /></div>
+        </div>
       </div>
+
       <div class="resume-preview" id="resumePreview"></div>
     </div>
   `;
+
+  const skillsContainer = document.getElementById("skillsContainer");
+
+  const renderSkillsInputs = () => {
+    skillsContainer.innerHTML = r.skillList.length === 0
+      ? `<p class="card-sub">No skills added yet. Click "+ Add skill" to add one.</p>`
+      : r.skillList.map((skill, idx) => `
+          <div style="display:flex;gap:8px;align-items:center">
+            <input
+              type="text"
+              class="skill-name-input"
+              data-idx="${idx}"
+              value="${skill.replace(/"/g, "&quot;")}"
+              placeholder="e.g. Python"
+              style="flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:13.5px"
+            />
+            <button type="button" class="btn btn-outline btn-sm delete-skill-btn" data-idx="${idx}" title="Delete skill">🗑</button>
+          </div>
+        `).join("");
+
+    skillsContainer.querySelectorAll(".skill-name-input").forEach(input => {
+      input.addEventListener("input", e => {
+        r.skillList[Number(e.target.dataset.idx)] = e.target.value;
+        r.skills = r.skillList.map(s => s.trim()).filter(Boolean).join(", ");
+        updatePreview();
+      });
+    });
+
+    skillsContainer.querySelectorAll(".delete-skill-btn").forEach(btn => {
+      btn.addEventListener("click", e => {
+        r.skillList.splice(Number(e.currentTarget.dataset.idx), 1);
+        r.skills = r.skillList.map(s => s.trim()).filter(Boolean).join(", ");
+        renderSkillsInputs();
+        updatePreview();
+      });
+    });
+  };
 
   const updatePreview = () => {
     r.name = document.getElementById("rName").value;
@@ -807,22 +902,58 @@ function renderResume() {
     r.sslc = document.getElementById("rSslc").value;
     r.puc = document.getElementById("rPuc").value;
     r.degree = document.getElementById("rDeg").value;
-    r.skills = document.getElementById("rSkills").value;
     r.projects = document.getElementById("rProj").value;
     r.experience = document.getElementById("rExp").value;
+    r.certifications = document.getElementById("rCerts").value;
+    r.achievements = document.getElementById("rAch").value;
+    r.workshops = document.getElementById("rWork").value;
+    r.languages = document.getElementById("rLang").value;
+
+    const cleanSkills = r.skillList.map(s => s.trim()).filter(Boolean).join(", ");
+    r.skills = cleanSkills;
+
+    const listHtml = text => (text || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => `<li>${l}</li>`).join("");
 
     document.getElementById("resumePreview").innerHTML = `
-      <h2>${r.name.toUpperCase()}</h2>
-      <div class="resume-contact">${r.email} · ${r.phone} · ${r.location}<br/>${r.linkedin} · ${r.github}</div>
-      <div class="rp-section"><h4>Career Objective</h4><p>${r.objective}</p></div>
-      <div class="rp-section"><h4>Education</h4><p>${r.deg || r.degree}</p><p>${r.puc}</p><p>${r.sslc}</p></div>
-      <div class="rp-section"><h4>Technical Skills</h4><p>${r.skills}</p></div>
-      <div class="rp-section"><h4>Projects</h4><ul>${r.projects.split("\n").filter(Boolean).map(p => `<li>${p}</li>`).join("")}</ul></div>
-      <div class="rp-section"><h4>Experience &amp; Internships</h4><ul>${r.experience.split("\n").filter(Boolean).map(e => `<li>${e}</li>`).join("")}</ul></div>
+      <h2>${(r.name || "").toUpperCase()}</h2>
+      <div class="resume-contact">
+        ${[r.email, r.phone, r.location].filter(Boolean).join(" · ")}
+        ${r.linkedin || r.github ? `<br/>${[r.linkedin, r.github].filter(Boolean).join(" · ")}` : ""}
+      </div>
+      ${r.objective ? `<div class="rp-section"><h4>Career Objective</h4><p>${r.objective}</p></div>` : ""}
+      <div class="rp-section">
+        <h4>Education</h4>
+        ${r.degree ? `<p>${r.degree}</p>` : ""}
+        ${r.puc ? `<p>${r.puc}</p>` : ""}
+        ${r.sslc ? `<p>${r.sslc}</p>` : ""}
+      </div>
+      ${cleanSkills ? `<div class="rp-section"><h4>Technical Skills</h4><p>${cleanSkills}</p></div>` : ""}
+      ${r.projects ? `<div class="rp-section"><h4>Projects</h4><ul>${listHtml(r.projects)}</ul></div>` : ""}
+      ${r.experience ? `<div class="rp-section"><h4>Experience &amp; Internships</h4><ul>${listHtml(r.experience)}</ul></div>` : ""}
+      ${r.certifications ? `<div class="rp-section"><h4>Certifications</h4><ul>${listHtml(r.certifications)}</ul></div>` : ""}
+      ${r.achievements ? `<div class="rp-section"><h4>Hackathons &amp; Achievements</h4><ul>${listHtml(r.achievements)}</ul></div>` : ""}
+      ${r.workshops ? `<div class="rp-section"><h4>Workshops &amp; Training</h4><ul>${listHtml(r.workshops)}</ul></div>` : ""}
+      ${r.languages ? `<div class="rp-section"><h4>Languages Known</h4><p>${r.languages}</p></div>` : ""}
     `;
   };
-  document.querySelectorAll(".resume-form-col input, .resume-form-col textarea").forEach(el => el.addEventListener("input", updatePreview));
-  document.getElementById("saveResumeBtn").addEventListener("click", () => { saveState(); showToast("Resume saved!"); });
+
+  document.getElementById("addSkillBtn").addEventListener("click", () => {
+    r.skillList.push("");
+    renderSkillsInputs();
+    const inputs = skillsContainer.querySelectorAll(".skill-name-input");
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  document.querySelectorAll(".resume-form-col input:not(.skill-name-input), .resume-form-col textarea").forEach(el => {
+    el.addEventListener("input", updatePreview);
+  });
+
+  document.getElementById("saveResumeBtn").addEventListener("click", () => {
+    saveState();
+    showToast("Resume saved!");
+  });
+
+  renderSkillsInputs();
   updatePreview();
 }
 
@@ -880,7 +1011,7 @@ function renderNotifications() {
     <h1 class="page-title">Your alerts and reminders</h1>
     <div class="card" style="margin-bottom:20px">
       <h3>Notification preferences</h3>
-      <div class="tags">${["Internship","Placement","Job","Scholarship","Course","Aptitude","GATE","Resume Match","Deadline","Announcement"].map(t => `<span class="badge-soft" style="cursor:pointer">${t}</span>`).join("")}</div>
+      <div class="tags">${["Internship","Placement","Job","Scholarship","Course","Aptitude","GATE","Deadline","Announcement"].map(t => `<span class="badge-soft" style="cursor:pointer">${t}</span>`).join("")}</div>
     </div>
     <div class="empty-state"><h3>No notifications here</h3><p>New opportunities matching your department will appear here, along with deadline reminders.</p></div>
   `;
@@ -903,7 +1034,7 @@ function renderProfile() {
     <div class="card">
       <h3>Career preferences</h3>
       <div class="form-group"><label>Career interests</label><input placeholder="Software development, VLSI design" /></div>
-      <div class="form-group"><label>Technical skills</label><input value="${state.resume.skills}" /></div>
+      <div class="form-group"><label>Technical skills</label><input value="${(state.resume.skillList || []).join(', ')}" /></div>
       <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="showToast('Profile updated!')">Save profile</button>
     </div>
   `;
