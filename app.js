@@ -180,25 +180,7 @@ const state = {
   activeBranch: null,
   activeQuiz: null,
   quizTimer: null,
-  resume: JSON.parse(localStorage.getItem("cc_resume") || JSON.stringify({
-    name: "Keerthana KM",
-    email: "k07960581@gmail.com",
-    phone: "+916361961850",
-    location: "Mandya",
-    linkedin: "https://linkedin.com/in/keerthana-km",
-    github: "https://github.com/k07960581-sudo",
-    objective: "Motivated Electronics and Communication Engineering student with an interest in technology, innovation, and problem-solving. Eager to strengthen technical skills and contribute to real-world projects.",
-    sslc: "Adarsha Vidyalaya R.M.S.A Gundlupet · KSEAB · 2023 · 86%",
-    puc: "BGS Girls PU College · PCMB · 2025 · 90%",
-    degree: "B.E., ECE · PES College of Engineering, Mandya · 2025–2029",
-    skillList: ["C Programming", "Python", "HTML", "CSS", "JavaScript", "SQL", "PostgreSQL", "Arduino", "ESP32"],
-    projects: "AgroTech — Smart agriculture solution integrating ESP32 sensors with AI recommendations\nCareerConnect — Student career portal with internships, placements, GATE & resume builder",
-    experience: "Technical Intern — SunEx Technologies (Docker, PostgreSQL, Linux/WSL)\nTeam Lead — SkillConnect (Curriculum design & web portal integration)",
-    certifications: "",
-    achievements: "",
-    workshops: "",
-    languages: "English, Kannada, Hindi"
-  }))
+  resume: JSON.parse(localStorage.getItem("cc_resume") || "{}")
 };
 
 const WORKSPACE_ROUTES = ["gate", "aptitude", "resume", "applications", "bookmarks", "notifications", "profile", "admin"];
@@ -784,7 +766,7 @@ function renderContact() {
 }
 
 // =========================================================
-// GATE PREPARATION (INTERACTIVE BRANCH -> SUBJECT -> TEST)
+// GATE PREPARATION
 // =========================================================
 function renderGate() {
   const container = document.getElementById("workspaceContent");
@@ -899,14 +881,11 @@ function checkGateQ(code, si, oi, btn) {
 }
 
 // =========================================================
-// APTITUDE PREPARATION (TIMED TEST RUNNER)
+// APTITUDE PREPARATION
 // =========================================================
 function renderAptitude() {
   const container = document.getElementById("workspaceContent");
-  if (state.activeQuiz) {
-    renderQuizRunner();
-    return;
-  }
+  if (state.activeQuiz) { renderQuizRunner(); return; }
 
   const taken = state.aptAttempts.length;
   const avg = taken ? Math.round(state.aptAttempts.reduce((s, a) => s + a.pct, 0) / taken) : 0;
@@ -949,11 +928,8 @@ function renderAptitude() {
 function startAptQuiz(testId) {
   const test = APTITUDE_TESTS.find(t => t.id === testId);
   state.activeQuiz = {
-    test,
-    current: 0,
-    answers: new Array(test.questions.length).fill(null),
-    timeLeft: test.timeMin * 60,
-    submitted: false
+    test, current: 0, answers: new Array(test.questions.length).fill(null),
+    timeLeft: test.timeMin * 60, submitted: false
   };
   clearInterval(state.quizTimer);
   state.quizTimer = setInterval(() => {
@@ -1062,135 +1038,347 @@ function submitAptQuiz() {
 }
 
 // =========================================================
-// RESUME BUILDER (NO RESUME ANALYSIS, PLAIN SKILL NAMES)
+// NEAT RESUME BUILDER (BASE44 STYLE, NO RESUME ANALYSIS)
 // =========================================================
+function ensureResumeShape(r) {
+  r.name = r.name ?? "Keerthana KM";
+  r.email = r.email ?? "k07960581@gmail.com";
+  r.phone = r.phone ?? "+916361961850";
+  r.location = r.location ?? "Mandya";
+  r.linkedin = r.linkedin ?? "https://www.linkedin.com/in/keerthana-k-m";
+  r.github = r.github ?? "https://github.com/k07960581-sudo";
+  r.objective = r.objective ?? "Motivated Electronics and Communication Engineering student with an interest in technology, innovation, and problem-solving. Eager to strengthen technical skills, gain practical experience, and contribute to real-world projects through continuous learning, teamwork, and innovation.";
+  r.template = r.template || "ats";
+
+  if (!r.edu || typeof r.edu !== "object") {
+    r.edu = {
+      sslcSchool: "Adarsha Vidyalaya R.M.S.A Gundlupet",
+      sslcBoard: "KSEAB",
+      sslcYear: "2023",
+      sslcScore: "86",
+      pucCollege: "B.G.S Girls PU College",
+      pucStream: "PCMB",
+      pucBoard: "KSEAB",
+      pucYear: "2025",
+      pucScore: "90",
+      degName: "B.E",
+      degCollege: "P.E.S College of Engineering, Mandya",
+      degBranch: "EC",
+      degStart: "2025",
+      degEnd: "2029",
+      degScore: "7.2"
+    };
+  }
+  if (!Array.isArray(r.skillList)) {
+    r.skillList = ["C Programming", "Python", "HTML", "CSS", "JavaScript", "PostgreSQL", "Arduino", "ESP32"];
+  }
+  if (!Array.isArray(r.projectList)) {
+    r.projectList = [
+      { title: "Agrotech", desc: "Developing a smart agriculture solution that integrates sensor-based data collection with digital monitoring.\nWorking on AI-driven recommendations and smart alerts to support agricultural decision-making." },
+      { title: "CareerConnect", desc: "Built a student career portal featuring internships, placements, scholarships, GATE prep, and a structured Resume Builder." }
+    ];
+  }
+  if (!Array.isArray(r.internshipList)) {
+    r.internshipList = [
+      { title: "Technical Intern – Sunex Technologies", desc: "Gained hands-on exposure to Linux environments using WSL.\nWorked with Docker and containerized services.\nExplored PostgreSQL, pgvector and Redis." }
+    ];
+  }
+  if (!Array.isArray(r.workList)) r.workList = [];
+  if (!Array.isArray(r.certList)) r.certList = [];
+  if (!Array.isArray(r.hackList)) r.hackList = [];
+  if (!Array.isArray(r.activityList)) r.activityList = [];
+  if (!Array.isArray(r.langList)) r.langList = ["English", "Kannada", "Hindi"];
+  r.additional = r.additional ?? "";
+}
+
+function escapeAttr(val) {
+  return String(val ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
 function renderResume() {
   const r = state.resume;
-  if (!Array.isArray(r.skillList)) r.skillList = [];
+  ensureResumeShape(r);
+
+  const entryCardHtml = (key, titleLabel, titlePh, descPh, addLabel, heading, sub) => `
+    <div class="card">
+      <div class="rb-card-head">
+        <div>
+          <h3>${heading}</h3>
+          <p class="card-sub">${sub}</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addResumeEntry('${key}')">+ ${addLabel}</button>
+      </div>
+      <div id="list-${key}" style="display:flex;flex-direction:column;gap:12px">
+        ${r[key].length === 0 ? `<p class="card-sub" style="padding:8px 0">Nothing added yet.</p>` : r[key].map((item, i) => `
+          <div class="rb-entry">
+            <div class="rb-entry-head">
+              <span>${titleLabel} ${i + 1}</span>
+              <button type="button" class="rb-del-btn" title="Remove" onclick="removeResumeEntry('${key}', ${i})">${ICONS.trash}</button>
+            </div>
+            <div class="form-group">
+              <label>${titleLabel}</label>
+              <input type="text" value="${escapeAttr(item.title)}" placeholder="${titlePh}" oninput="updateResumeEntry('${key}', ${i}, 'title', this.value)" />
+            </div>
+            <div class="form-group">
+              <label>Description — write it in your own words, one point per line</label>
+              <textarea rows="3" placeholder="${descPh}" oninput="updateResumeEntry('${key}', ${i}, 'desc', this.value)">${escapeAttr(item.desc)}</textarea>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
 
   document.getElementById("workspaceContent").innerHTML = `
     <div class="section-head no-print">
       <div>
         <div class="eyebrow">RESUME BUILDER</div>
-        <h1 class="page-title">Build your resume inside CareerConnect</h1>
-        <p class="card-sub">Describe each experience in your own words — one point per line becomes a clean bullet.</p>
+        <h1 class="page-title" style="font-size:26px">Build your resume inside CareerConnect</h1>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
         <button class="btn btn-outline btn-sm" onclick="window.print()">Download PDF</button>
         <button class="btn btn-primary btn-sm" id="saveResumeBtn">Save resume</button>
       </div>
     </div>
+
     <div class="resume-layout">
       <div class="resume-form-col" style="display:flex;flex-direction:column;gap:16px">
         <div class="card">
           <h3>Personal information</h3>
           <div class="form-row">
-            <div class="form-group"><label>Full name</label><input id="rName" value="${r.name || ""}" /></div>
-            <div class="form-group"><label>Email</label><input id="rEmail" value="${r.email || ""}" /></div>
-            <div class="form-group"><label>Phone</label><input id="rPhone" value="${r.phone || ""}" /></div>
-            <div class="form-group"><label>Location</label><input id="rLoc" value="${r.location || ""}" /></div>
-            <div class="form-group"><label>LinkedIn</label><input id="rLinked" value="${r.linkedin || ""}" /></div>
-            <div class="form-group"><label>GitHub</label><input id="rGit" value="${r.github || ""}" /></div>
+            <div class="form-group"><label>Full name</label><input id="rName" value="${escapeAttr(r.name)}" /></div>
+            <div class="form-group"><label>Email</label><input id="rEmail" value="${escapeAttr(r.email)}" /></div>
+            <div class="form-group"><label>Phone</label><input id="rPhone" value="${escapeAttr(r.phone)}" /></div>
+            <div class="form-group"><label>Location</label><input id="rLoc" value="${escapeAttr(r.location)}" /></div>
+            <div class="form-group"><label>LinkedIn</label><input id="rLinked" value="${escapeAttr(r.linkedin)}" /></div>
+            <div class="form-group"><label>GitHub</label><input id="rGit" value="${escapeAttr(r.github)}" /></div>
           </div>
         </div>
-        <div class="card"><h3>Career objective</h3><div class="form-group"><textarea id="rObj" rows="3">${r.objective || ""}</textarea></div></div>
+
         <div class="card">
-          <h3>Education</h3>
-          <div class="form-group"><label>SSLC (Class 10)</label><input id="rSslc" value="${r.sslc || ""}" /></div>
-          <div class="form-group"><label>PUC / Diploma (Class 12)</label><input id="rPuc" value="${r.puc || ""}" /></div>
-          <div class="form-group"><label>Degree (B.E. / B.Tech)</label><input id="rDeg" value="${r.degree || ""}" /></div>
+          <h3>Career objective</h3>
+          <div class="form-group"><textarea id="rObj" rows="3" placeholder="Brief summary about your goals and strengths...">${escapeAttr(r.objective)}</textarea></div>
         </div>
+
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <div><h3>Technical skills</h3><p class="card-sub">Add skill names only. Shown comma-separated in the resume preview.</p></div>
+          <div>
+            <h3>Education</h3>
+            <p class="card-sub">Fill SSLC, PUC or Diploma, and your degree. Leave any part blank if it does not apply.</p>
+          </div>
+          <div class="rb-edu-box">
+            <div class="rb-edu-label">SSLC (Class 10)</div>
+            <div class="form-row">
+              <div class="form-group"><label>School name</label><input id="eSslcSchool" value="${escapeAttr(r.edu.sslcSchool)}" /></div>
+              <div class="form-group"><label>Board</label><input id="eSslcBoard" value="${escapeAttr(r.edu.sslcBoard)}" /></div>
+              <div class="form-group"><label>Year of passing</label><input id="eSslcYear" value="${escapeAttr(r.edu.sslcYear)}" /></div>
+              <div class="form-group"><label>Percentage / CGPA</label><input id="eSslcScore" value="${escapeAttr(r.edu.sslcScore)}" /></div>
+            </div>
+          </div>
+          <div class="rb-edu-box">
+            <div class="rb-edu-label">PUC / Diploma (Class 12)</div>
+            <div class="form-row">
+              <div class="form-group"><label>College / institution</label><input id="ePucCollege" value="${escapeAttr(r.edu.pucCollege)}" /></div>
+              <div class="form-group"><label>Stream / branch</label><input id="ePucStream" value="${escapeAttr(r.edu.pucStream)}" /></div>
+              <div class="form-group"><label>Board</label><input id="ePucBoard" value="${escapeAttr(r.edu.pucBoard)}" /></div>
+              <div class="form-group"><label>Year of passing</label><input id="ePucYear" value="${escapeAttr(r.edu.pucYear)}" /></div>
+              <div class="form-group"><label>Percentage / CGPA</label><input id="ePucScore" value="${escapeAttr(r.edu.pucScore)}" /></div>
+            </div>
+          </div>
+          <div class="rb-edu-box">
+            <div class="rb-edu-label">Degree (B.E. / B.Tech)</div>
+            <div class="form-row">
+              <div class="form-group"><label>Degree</label><input id="eDegName" value="${escapeAttr(r.edu.degName)}" /></div>
+              <div class="form-group"><label>College name</label><input id="eDegCollege" value="${escapeAttr(r.edu.degCollege)}" /></div>
+              <div class="form-group"><label>Branch / specialisation</label><input id="eDegBranch" value="${escapeAttr(r.edu.degBranch)}" /></div>
+              <div class="form-group"><label>Start year</label><input id="eDegStart" value="${escapeAttr(r.edu.degStart)}" /></div>
+              <div class="form-group"><label>End year</label><input id="eDegEnd" value="${escapeAttr(r.edu.degEnd)}" /></div>
+              <div class="form-group"><label>CGPA / percentage</label><input id="eDegScore" value="${escapeAttr(r.edu.degScore)}" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="rb-card-head">
+            <div>
+              <h3>Technical skills</h3>
+              <p class="card-sub">Add one skill per row — just the name. They print as a comma-separated list.</p>
+            </div>
             <button type="button" class="btn btn-outline btn-sm" id="addSkillBtn">+ Add skill</button>
           </div>
-          <div id="skillsContainer" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${r.skillList.length === 0 ? `<p class="card-sub">No skills added yet. Click "+ Add skill".</p>` : r.skillList.map((skill, idx) => `
+              <div class="rb-entry">
+                <div class="rb-entry-head">
+                  <span>ENTRY ${idx + 1}</span>
+                  <button type="button" class="rb-del-btn" title="Delete skill" onclick="removeResumeSkill(${idx})">${ICONS.trash}</button>
+                </div>
+                <div class="form-group">
+                  <label>Skill name</label>
+                  <input type="text" value="${escapeAttr(skill)}" placeholder="e.g. Python" oninput="updateResumeSkill(${idx}, this.value)" />
+                </div>
+              </div>
+            `).join("")}
+          </div>
         </div>
-        <div class="card"><h3>Projects (one point per line)</h3><div class="form-group"><textarea id="rProj" rows="3">${r.projects || ""}</textarea></div></div>
-        <div class="card"><h3>Internships &amp; Work experience (one point per line)</h3><div class="form-group"><textarea id="rExp" rows="3">${r.experience || ""}</textarea></div></div>
-        <div class="card"><h3>Certifications (one per line)</h3><div class="form-group"><textarea id="rCerts" rows="2">${r.certifications || ""}</textarea></div></div>
-        <div class="card"><h3>Hackathons &amp; Achievements (one per line)</h3><div class="form-group"><textarea id="rAch" rows="2">${r.achievements || ""}</textarea></div></div>
-        <div class="card"><h3>Workshops &amp; Training (one per line)</h3><div class="form-group"><textarea id="rWork" rows="2">${r.workshops || ""}</textarea></div></div>
-        <div class="card"><h3>Languages known</h3><div class="form-group"><input id="rLang" value="${r.languages || ""}" /></div></div>
+
+        ${entryCardHtml("projectList", "Project name", "e.g. Smart Agriculture System", "Describe what you built, tools used and result...", "Add project", "Projects", "One project per entry. Describe what you built, the tools you used and the result — one point per line.")}
+        ${entryCardHtml("internshipList", "Internship (organisation and role)", "e.g. Technical Intern – Sunex Technologies", "What you worked on and learned...", "Add internship", "Internship experience", "Write your internship in your own words — organisation, what you did and what changed because of it.")}
+        ${entryCardHtml("workList", "Role and organisation", "e.g. Team Lead – SkillConnect", "Your responsibilities and contributions...", "Add experience", "Work experience", "Any part-time, freelance or full-time work you want the recruiter to see.")}
+        ${entryCardHtml("certList", "Certification", "e.g. IBM AI Fundamentals, 2026", "Key skills or outcomes from this certification...", "Add certification", "Certifications", "Add as many as you like, with what you learned or built.")}
+        ${entryCardHtml("hackList", "Hackathon", "e.g. AgriTech Edition 2026", "What problem you solved and your outcome...", "Add hackathon", "Hackathons", "Include hackathons, innovation challenges and competitions.")}
+        ${entryCardHtml("activityList", "Activity / Role", "e.g. College Magazine Contributor", "Describe your role and impact...", "Add activity", "Activities and positions of responsibility", "Clubs, volunteering, leadership or campus activities.")}
+
+        <div class="card">
+          <h3>Languages known</h3>
+          <div class="rb-lang-row">
+            <input type="text" id="langInput" placeholder="e.g. English, Hindi, Kannada" />
+            <button type="button" class="btn btn-primary btn-sm" id="addLangBtn">+</button>
+          </div>
+          <div class="tags" style="margin-top:4px">
+            ${r.langList.length === 0 ? `<span class="card-sub">Nothing added yet.</span>` : r.langList.map((l, i) => `
+              <span class="rb-chip">${escapeAttr(l)} <button type="button" onclick="removeResumeLang(${i})">×</button></span>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Additional information</h3>
+          <div class="form-group">
+            <textarea id="rAdditional" rows="3" placeholder="Anything else a recruiter should know — availability, relocation preference, publications.">${escapeAttr(r.additional)}</textarea>
+          </div>
+        </div>
       </div>
-      <div class="resume-preview" id="resumePreview"></div>
+
+      <div class="lp-shell">
+        <div class="lp-topbar no-print">
+          <span class="lp-title">${ICONS.dashboard} Live preview</span>
+          <select id="rTemplate">
+            <option value="ats" ${r.template === "ats" ? "selected" : ""}>ATS standard</option>
+            <option value="modern" ${r.template === "modern" ? "selected" : ""}>Modern clean</option>
+            <option value="classic" ${r.template === "classic" ? "selected" : ""}>Classic serif</option>
+          </select>
+        </div>
+        <div class="resume-preview" id="resumePreview"></div>
+      </div>
     </div>
   `;
 
-  const skillsContainer = document.getElementById("skillsContainer");
-  const renderSkillsInputs = () => {
-    skillsContainer.innerHTML = r.skillList.length === 0
-      ? `<p class="card-sub">No skills added yet. Click "+ Add skill".</p>`
-      : r.skillList.map((skill, idx) => `
-          <div style="display:flex;gap:8px;align-items:center">
-            <input type="text" class="skill-name-input" data-idx="${idx}" value="${skill.replace(/"/g, "&quot;")}" placeholder="e.g. Python" style="flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:13.5px" />
-            <button type="button" class="btn btn-outline btn-sm delete-skill-btn" data-idx="${idx}" title="Delete skill">${ICONS.trash}</button>
-          </div>
-        `).join("");
-
-    skillsContainer.querySelectorAll(".skill-name-input").forEach(input => {
-      input.addEventListener("input", e => {
-        r.skillList[Number(e.target.dataset.idx)] = e.target.value;
-        updatePreview();
-      });
-    });
-    skillsContainer.querySelectorAll(".delete-skill-btn").forEach(btn => {
-      btn.addEventListener("click", e => {
-        r.skillList.splice(Number(e.currentTarget.dataset.idx), 1);
-        renderSkillsInputs();
-        updatePreview();
-      });
-    });
+  const bindIds = {
+    rName: v => r.name = v,
+    rEmail: v => r.email = v,
+    rPhone: v => r.phone = v,
+    rLoc: v => r.location = v,
+    rLinked: v => r.linkedin = v,
+    rGit: v => r.github = v,
+    rObj: v => r.objective = v,
+    rAdditional: v => r.additional = v,
+    eSslcSchool: v => r.edu.sslcSchool = v,
+    eSslcBoard: v => r.edu.sslcBoard = v,
+    eSslcYear: v => r.edu.sslcYear = v,
+    eSslcScore: v => r.edu.sslcScore = v,
+    ePucCollege: v => r.edu.pucCollege = v,
+    ePucStream: v => r.edu.pucStream = v,
+    ePucBoard: v => r.edu.pucBoard = v,
+    ePucYear: v => r.edu.pucYear = v,
+    ePucScore: v => r.edu.pucScore = v,
+    eDegName: v => r.edu.degName = v,
+    eDegCollege: v => r.edu.degCollege = v,
+    eDegBranch: v => r.edu.degBranch = v,
+    eDegStart: v => r.edu.degStart = v,
+    eDegEnd: v => r.edu.degEnd = v,
+    eDegScore: v => r.edu.degScore = v
   };
+  Object.entries(bindIds).forEach(([id, setter]) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("input", e => { setter(e.target.value); drawResumePreview(); });
+  });
 
-  const updatePreview = () => {
-    r.name = document.getElementById("rName").value;
-    r.email = document.getElementById("rEmail").value;
-    r.phone = document.getElementById("rPhone").value;
-    r.location = document.getElementById("rLoc").value;
-    r.linkedin = document.getElementById("rLinked").value;
-    r.github = document.getElementById("rGit").value;
-    r.objective = document.getElementById("rObj").value;
-    r.sslc = document.getElementById("rSslc").value;
-    r.puc = document.getElementById("rPuc").value;
-    r.degree = document.getElementById("rDeg").value;
-    r.projects = document.getElementById("rProj").value;
-    r.experience = document.getElementById("rExp").value;
-    r.certifications = document.getElementById("rCerts").value;
-    r.achievements = document.getElementById("rAch").value;
-    r.workshops = document.getElementById("rWork").value;
-    r.languages = document.getElementById("rLang").value;
-
-    const cleanSkills = r.skillList.map(s => s.trim()).filter(Boolean).join(", ");
-    const listHtml = text => (text || "").split("\n").map(l => l.trim()).filter(Boolean).map(l => `<li>${l}</li>`).join("");
-
-    document.getElementById("resumePreview").innerHTML = `
-      <h2>${(r.name || "").toUpperCase()}</h2>
-      <div class="resume-contact">${[r.email, r.phone, r.location].filter(Boolean).join(" · ")}${r.linkedin || r.github ? `<br/>${[r.linkedin, r.github].filter(Boolean).join(" · ")}` : ""}</div>
-      ${r.objective ? `<div class="rp-section"><h4>Career Objective</h4><p>${r.objective}</p></div>` : ""}
-      <div class="rp-section"><h4>Education</h4>${r.degree ? `<p>${r.degree}</p>` : ""}${r.puc ? `<p>${r.puc}</p>` : ""}${r.sslc ? `<p>${r.sslc}</p>` : ""}</div>
-      ${cleanSkills ? `<div class="rp-section"><h4>Technical Skills</h4><p>${cleanSkills}</p></div>` : ""}
-      ${r.projects ? `<div class="rp-section"><h4>Projects</h4><ul>${listHtml(r.projects)}</ul></div>` : ""}
-      ${r.experience ? `<div class="rp-section"><h4>Experience &amp; Internships</h4><ul>${listHtml(r.experience)}</ul></div>` : ""}
-      ${r.certifications ? `<div class="rp-section"><h4>Certifications</h4><ul>${listHtml(r.certifications)}</ul></div>` : ""}
-      ${r.achievements ? `<div class="rp-section"><h4>Hackathons &amp; Achievements</h4><ul>${listHtml(r.achievements)}</ul></div>` : ""}
-      ${r.workshops ? `<div class="rp-section"><h4>Workshops &amp; Training</h4><ul>${listHtml(r.workshops)}</ul></div>` : ""}
-      ${r.languages ? `<div class="rp-section"><h4>Languages Known</h4><p>${r.languages}</p></div>` : ""}
-    `;
-  };
+  document.getElementById("rTemplate").addEventListener("change", e => {
+    r.template = e.target.value;
+    drawResumePreview();
+  });
 
   document.getElementById("addSkillBtn").addEventListener("click", () => {
     r.skillList.push("");
-    renderSkillsInputs();
-    const inputs = skillsContainer.querySelectorAll(".skill-name-input");
-    if (inputs.length) inputs[inputs.length - 1].focus();
+    renderResume();
   });
-  document.querySelectorAll(".resume-form-col input:not(.skill-name-input), .resume-form-col textarea").forEach(el => el.addEventListener("input", updatePreview));
-  document.getElementById("saveResumeBtn").addEventListener("click", () => { saveState(); showToast("Resume saved"); });
 
-  renderSkillsInputs();
-  updatePreview();
+  const addLang = () => {
+    const input = document.getElementById("langInput");
+    const items = input.value.split(",").map(s => s.trim()).filter(Boolean);
+    if (!items.length) return;
+    items.forEach(item => { if (!r.langList.includes(item)) r.langList.push(item); });
+    input.value = "";
+    renderResume();
+  };
+  document.getElementById("addLangBtn").addEventListener("click", addLang);
+  document.getElementById("langInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); addLang(); }
+  });
+
+  document.getElementById("saveResumeBtn").addEventListener("click", () => {
+    saveState();
+    showToast("Resume saved");
+  });
+
+  drawResumePreview();
+}
+
+function addResumeEntry(key) { state.resume[key].push({ title: "", desc: "" }); renderResume(); }
+function removeResumeEntry(key, i) { state.resume[key].splice(i, 1); renderResume(); }
+function updateResumeEntry(key, i, field, val) { state.resume[key][i][field] = val; drawResumePreview(); }
+function removeResumeSkill(i) { state.resume.skillList.splice(i, 1); renderResume(); }
+function updateResumeSkill(i, val) { state.resume.skillList[i] = val; drawResumePreview(); }
+function removeResumeLang(i) { state.resume.langList.splice(i, 1); renderResume(); }
+
+function drawResumePreview() {
+  const r = state.resume;
+  const preview = document.getElementById("resumePreview");
+  if (!preview) return;
+  preview.className = `resume-preview ${r.template === "modern" ? "tpl-modern" : r.template === "classic" ? "tpl-classic" : ""}`;
+
+  const renderSectionEntries = (heading, arr) => {
+    const valid = (arr || []).filter(x => (x.title || "").trim() || (x.desc || "").trim());
+    if (!valid.length) return "";
+    return `
+      <div class="rp-section">
+        <h4>${heading}</h4>
+        ${valid.map(item => `
+          <div class="rp-item">
+            ${item.title ? `<strong>${escapeAttr(item.title)}</strong>` : ""}
+            ${item.desc ? `<ul>${item.desc.split("\n").map(l => l.trim()).filter(Boolean).map(l => `<li>${escapeAttr(l)}</li>`).join("")}</ul>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    `;
+  };
+
+  const e = r.edu || {};
+  const eduHtml = [
+    e.sslcSchool ? `<div class="rp-edu-row"><strong>SSLC (Class 10)</strong><span>${escapeAttr(e.sslcYear)}</span></div><div>${[e.sslcSchool, e.sslcBoard, e.sslcScore].filter(Boolean).map(escapeAttr).join(" · ")}</div>` : "",
+    e.pucCollege ? `<div class="rp-edu-row"><strong>PUC / Diploma (Class 12)${e.pucStream ? `, ${escapeAttr(e.pucStream)}` : ""}</strong><span>${escapeAttr(e.pucYear)}</span></div><div>${[e.pucCollege, e.pucBoard, e.pucScore].filter(Boolean).map(escapeAttr).join(" · ")}</div>` : "",
+    e.degCollege || e.degName ? `<div class="rp-edu-row"><strong>${[e.degName, e.degBranch].filter(Boolean).map(escapeAttr).join(", ")}</strong><span>${[e.degStart, e.degEnd].filter(Boolean).map(escapeAttr).join(" – ")}</span></div><div>${[e.degCollege, e.degScore].filter(Boolean).map(escapeAttr).join(" · ")}</div>` : ""
+  ].filter(Boolean).join("");
+
+  const cleanSkills = (r.skillList || []).map(s => s.trim()).filter(Boolean).join(", ");
+  const contactLine1 = [r.email, r.phone, r.location].filter(Boolean).map(escapeAttr).join(" · ");
+  const contactLine2 = [r.linkedin, r.github].filter(Boolean).map(escapeAttr).join(" · ");
+
+  preview.innerHTML = `
+    <h2>${escapeAttr((r.name || "").toUpperCase())}</h2>
+    <div class="resume-contact">${contactLine1}${contactLine2 ? `<br/>${contactLine2}` : ""}</div>
+    ${r.objective ? `<div class="rp-section"><h4>Career Objective</h4><p>${escapeAttr(r.objective)}</p></div>` : ""}
+    ${eduHtml ? `<div class="rp-section"><h4>Education</h4>${eduHtml}</div>` : ""}
+    ${cleanSkills ? `<div class="rp-section"><h4>Technical Skills</h4><p>${escapeAttr(cleanSkills)}</p></div>` : ""}
+    ${renderSectionEntries("Projects", r.projectList)}
+    ${renderSectionEntries("Internship Experience", r.internshipList)}
+    ${renderSectionEntries("Work Experience", r.workList)}
+    ${renderSectionEntries("Certifications", r.certList)}
+    ${renderSectionEntries("Hackathons", r.hackList)}
+    ${renderSectionEntries("Activities & Responsibility", r.activityList)}
+    ${r.langList && r.langList.length ? `<div class="rp-section"><h4>Languages Known</h4><p>${r.langList.map(escapeAttr).join(", ")}</p></div>` : ""}
+    ${r.additional ? `<div class="rp-section"><h4>Additional Information</h4><p>${escapeAttr(r.additional)}</p></div>` : ""}
+  `;
 }
 
 // =========================================================
