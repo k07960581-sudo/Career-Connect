@@ -1,516 +1,955 @@
-// ================= DATA =================
-const CLOSING_THIS_MONTH = [
-  { day: '27', title: 'Graduate Engineer Trainee', subtitle: 'Bharat Electronics · government job', date: '27 Dec 2026', page: 'placements' },
-  { day: '28', title: 'Software Engineer', subtitle: 'Palo Alto Networks · off campus drive', date: '28 Dec 2026', page: 'placements' },
-  { day: '30', title: 'Scientist B', subtitle: 'DRDO · government job', date: '30 Dec 2026', page: 'placements' }
-];
-
+// =========================================================
+// DATA
+// =========================================================
 const COMPANIES = [
-  { id: 'cmp-1', name: 'Bharat Electronics (BEL)', category: 'Defence & Electronics PSU', location: 'Bengaluru, Karnataka', branches: ['ECE', 'EEE', 'CSE', 'ME'], ctc: '12.5 – 14 LPA', process: 'Written Test + Technical Interview', url: 'https://bel-india.in/careers/' },
-  { id: 'cmp-2', name: 'Palo Alto Networks', category: 'Cybersecurity & Cloud', location: 'Bengaluru, Karnataka', branches: ['CSE', 'ISE', 'ECE', 'AIML'], ctc: '18 – 26 LPA', process: 'Coding Assessment + 2 Technical + HR', url: 'https://jobs.paloaltonetworks.com/' },
-  { id: 'cmp-3', name: 'DRDO', category: 'Defence R&D (Govt. of India)', location: 'Pan-India Labs', branches: ['ECE', 'CSE', 'EEE', 'ME', 'CE'], ctc: '11 – 14 LPA (Level 10)', process: 'GATE Score / Written Exam + Interview', url: 'https://www.drdo.gov.in/careers' },
-  { id: 'cmp-4', name: 'Texas Instruments India', category: 'Semiconductors & Analog/VLSI', location: 'Bengaluru, Karnataka', branches: ['ECE', 'EEE'], ctc: '16 – 22 LPA', process: 'Core Circuits/Digital Test + Interviews', url: 'https://careers.ti.com/' },
-  { id: 'cmp-5', name: 'Bosch Global Software', category: 'Automotive & Embedded Systems', location: 'Bengaluru, Karnataka', branches: ['ECE', 'EEE', 'CSE', 'ME'], ctc: '7.5 – 11 LPA', process: 'Aptitude + Embedded C MCQ + Technical + HR', url: 'https://www.bosch.in/careers/' },
-  { id: 'cmp-6', name: 'Tata Elxsi', category: 'Embedded Product & EV Design', location: 'Bengaluru, Karnataka', branches: ['ECE', 'EEE', 'CSE', 'ME'], ctc: '7.0 – 10.5 LPA', process: 'Aptitude + Domain Test + Panel Interview', url: 'https://www.tataelxsi.com/careers' }
+  { name: "ABB India", init: "AI", industry: "Electrical", hq: "Bengaluru, India", depts: ["EEE", "Mechanical"] },
+  { name: "AMD", init: "A", industry: "VLSI & Semiconductor", hq: "Santa Clara, USA", depts: ["ECE", "CSE"] },
+  { name: "Accenture", init: "A", industry: "Consulting", hq: "Dublin, Ireland", depts: ["CSE", "IT", "MBA"] },
+  { name: "Adobe", init: "A", industry: "AI & Machine Learning", hq: "San Jose, USA", depts: ["CSE", "AI & DS"] },
+  { name: "Airbus India", init: "AI", industry: "Manufacturing", hq: "Toulouse, France", depts: ["Mechanical", "EEE", "ECE"] },
+  { name: "Amazon", init: "A", industry: "Cloud Computing", hq: "Seattle, USA", depts: ["CSE", "IT", "AI & DS"] },
+  { name: "Ashok Leyland", init: "AL", industry: "Automotive", hq: "Chennai, India", depts: ["Mechanical", "EEE"] },
+  { name: "Bajaj Auto", init: "BA", industry: "Automotive", hq: "Pune, India", depts: ["Mechanical", "EEE"] },
+  { name: "Bharat Electronics", init: "BE", industry: "Government & Public Sector", hq: "Bengaluru, India", depts: ["ECE", "EEE", "CSE"] },
+  { name: "Boeing India", init: "BI", industry: "Manufacturing", hq: "Bengaluru, India", depts: ["Mechanical", "ECE"] },
+  { name: "Bosch India", init: "BI", industry: "Automotive", hq: "Bengaluru, India", depts: ["ECE", "EEE", "CSE"] },
+  { name: "Caterpillar India", init: "CI", industry: "Manufacturing", hq: "Chennai, India", depts: ["Mechanical", "EEE"] }
 ];
 
 const INTERNSHIPS = [
-  { id: 'int-1', title: 'Embedded Systems & IoT Firmware Intern', company: 'Bosch Global Software', domain: 'Core ECE/Embedded', branches: ['ECE', 'EEE'], mode: 'Hybrid', location: 'Bengaluru', stipend: '₹25,000/mo', deadline: '29 Dec 2026', skills: ['Embedded C', 'ARM Cortex-M', 'UART/SPI/I2C'], url: 'https://internship.aicte-india.org/' },
-  { id: 'int-2', title: 'VLSI RTL Design & Verification Intern', company: 'Texas Instruments India', domain: 'Core ECE/Embedded', branches: ['ECE', 'EEE'], mode: 'On-site', location: 'Bengaluru', stipend: '₹35,000/mo', deadline: '28 Dec 2026', skills: ['Verilog', 'SystemVerilog', 'Digital Logic'], url: 'https://careers.ti.com/' },
-  { id: 'int-3', title: 'Full-Stack Web & Cloud Intern', company: 'Infosys Springboard', domain: 'Software & Web', branches: ['CSE', 'ISE', 'ECE', 'EEE'], mode: 'Remote', location: 'Remote (India)', stipend: '₹15,000/mo', deadline: '31 Dec 2026', skills: ['HTML/CSS/JS', 'React', 'SQL'], url: 'https://internship.aicte-india.org/' },
-  { id: 'int-4', title: 'EV Powertrain & BMS Intern', company: 'Tata Elxsi', domain: 'Core EEE/EV', branches: ['EEE', 'ECE', 'ME'], mode: 'On-site', location: 'Bengaluru / Mysuru', stipend: '₹22,000/mo', deadline: '14 Jan 2027', skills: ['MATLAB', 'BMS', 'Power Electronics'], url: 'https://www.tataelxsi.com/careers' },
-  { id: 'int-5', title: 'CAD Mechanical Design Intern', company: 'L&T Technology Services', domain: 'Core ME/CAD', branches: ['ME', 'CE'], mode: 'On-site', location: 'Mysuru', stipend: '₹18,000/mo', deadline: '10 Jan 2027', skills: ['SolidWorks', 'AutoCAD', 'ANSYS'], url: 'https://www.ltts.com/careers' },
-  { id: 'int-6', title: 'AI & Data Analytics Intern', company: 'Wipro AI Labs', domain: 'AI & Data Science', branches: ['CSE', 'ISE', 'ECE'], mode: 'Remote', location: 'Remote (India)', stipend: '₹20,000/mo', deadline: '12 Jan 2027', skills: ['Python', 'Pandas', 'SQL'], url: 'https://internship.aicte-india.org/' }
+  { id: "i1", role: "STEP Intern", company: "Google", init: "G", loc: "Bengaluru", mode: "Hybrid", deadline: "14 Nov 2026", skills: ["DSA", "C++", "Problem Solving"], stipend: "₹80,000 / month", dept: "CSE", url: "https://careers.google.com" },
+  { id: "i2", role: "Technology Consulting Intern", company: "Deloitte India", init: "DI", loc: "Hyderabad", mode: "Hybrid", deadline: "26 Nov 2026", skills: ["SQL", "Excel", "Communication"], stipend: "₹25,000 / month", dept: "CSE", url: "https://www2.deloitte.com" },
+  { id: "i3", role: "Product Development Intern", company: "Zoho", init: "Z", loc: "Chennai", mode: "On-site", deadline: "28 Nov 2026", skills: ["JavaScript", "Problem Solving"], stipend: "₹30,000 / month", dept: "CSE", url: "https://www.zoho.com/careers" },
+  { id: "i4", role: "Product Engineering Intern", company: "Freshworks", init: "F", loc: "Chennai", mode: "Hybrid", deadline: "29 Nov 2026", skills: ["Ruby", "JavaScript", "SQL"], stipend: "₹30,000 / month", dept: "CSE", url: "https://www.freshworks.com/company/careers" },
+  { id: "i5", role: "Explore Intern", company: "Microsoft", init: "M", loc: "Hyderabad", mode: "Hybrid", deadline: "30 Nov 2026", skills: ["C#", "DSA"], stipend: "₹75,000 / month", dept: "CSE", url: "https://careers.microsoft.com" },
+  { id: "i6", role: "Embedded Systems Intern", company: "Bosch India", init: "BI", loc: "Bengaluru", mode: "On-site", deadline: "2 Dec 2026", skills: ["C", "MATLAB", "CAN"], stipend: "₹22,000 / month", dept: "ECE", url: "https://www.bosch.in/careers" },
+  { id: "i7", role: "Software Engineering Intern", company: "Razorpay", init: "R", loc: "Bengaluru", mode: "Remote", deadline: "3 Dec 2026", skills: ["Java", "REST", "SQL"], stipend: "₹40,000 / month", dept: "CSE", url: "https://razorpay.com/jobs" },
+  { id: "i8", role: "Electronics Design Intern", company: "Bharat Electronics", init: "BE", loc: "Bengaluru", mode: "On-site", deadline: "19 Dec 2026", skills: ["Verilog", "C"], stipend: "₹15,000 / month", dept: "ECE", url: "https://bel-india.in" },
+  { id: "i9", role: "Controls Engineering Intern", company: "Honeywell", init: "H", loc: "Hyderabad", mode: "On-site", deadline: "11 Dec 2026", skills: ["MATLAB", "C", "Controls"], stipend: "₹28,000 / month", dept: "ECE", url: "https://careers.honeywell.com" }
 ];
 
 const PLACEMENTS = [
-  { id: 'plc-1', role: 'Graduate Engineer Trainee', company: 'Bharat Electronics (BEL)', type: 'Government Job', branches: ['ECE', 'EEE', 'CSE', 'ME'], location: 'Bengaluru / Pan-India', ctc: '12.5 LPA', deadline: '27 Dec 2026', url: 'https://bel-india.in/careers/' },
-  { id: 'plc-2', role: 'Software Engineer', company: 'Palo Alto Networks', type: 'Off-Campus Drive', branches: ['CSE', 'ECE', 'EEE'], location: 'Bengaluru', ctc: '18 – 26 LPA', deadline: '28 Dec 2026', url: 'https://jobs.paloaltonetworks.com/' },
-  { id: 'plc-3', role: 'Scientist B', company: 'DRDO', type: 'Government Job', branches: ['ECE', 'CSE', 'EEE', 'ME', 'CE'], location: 'Pan-India', ctc: '11 – 14 LPA', deadline: '30 Dec 2026', url: 'https://www.drdo.gov.in/careers' },
-  { id: 'plc-4', role: 'System Engineer (TCS NQT)', company: 'Tata Consultancy Services', type: 'Off-Campus Drive', branches: ['CSE', 'ECE', 'EEE', 'ME', 'CE'], location: 'Pan-India', ctc: '7.0 – 9.0 LPA', deadline: '05 Jan 2027', url: 'https://www.tcs.com/careers' },
-  { id: 'plc-5', role: 'Electrical & EV Automation Engineer', company: 'ABB India', type: 'Core Placement', branches: ['EEE', 'ECE'], location: 'Bengaluru', ctc: '9.2 LPA', deadline: '16 Jan 2027', url: 'https://global.abb/group/en/careers' }
+  { id: "p1", role: "Project Engineer", company: "Wipro", init: "W", loc: "Bengaluru", mode: "Hybrid", deadline: "22 Nov 2026", skills: ["Java", "SQL"], ctc: "₹3.5 LPA", type: "Campus", dept: "CSE", url: "https://careers.wipro.com" },
+  { id: "p2", role: "Systems Engineer", company: "Infosys", init: "I", loc: "Bengaluru", mode: "On-site", deadline: "24 Nov 2026", skills: ["Java", "SQL", "OOP"], ctc: "₹3.9 LPA", type: "Campus", dept: "CSE", url: "https://www.infosys.com/careers" },
+  { id: "p3", role: "Software Development Engineer", company: "Amazon", init: "A", loc: "Hyderabad", mode: "On-site", deadline: "26 Nov 2026", skills: ["Java", "DSA", "System Design"], ctc: "₹19.5 LPA", type: "Off-campus", dept: "CSE", url: "https://www.amazon.jobs" },
+  { id: "p4", role: "Member Technical Staff", company: "Zoho", init: "Z", loc: "Chennai", mode: "On-site", deadline: "27 Nov 2026", skills: ["JavaScript", "Java", "SQL"], ctc: "₹6.5 LPA", type: "Off-campus", dept: "CSE", url: "https://www.zoho.com/careers" },
+  { id: "p5", role: "Assistant System Engineer", company: "Tata Consultancy Services", init: "TC", loc: "Chennai", mode: "On-site", deadline: "1 Dec 2026", skills: ["C", "SQL", "Communication"], ctc: "₹3.6 LPA", type: "Campus", dept: "ECE", url: "https://www.tcs.com/careers" },
+  { id: "p6", role: "Security Engineer", company: "CrowdStrike", init: "C", loc: "Remote", mode: "Remote", deadline: "23 Dec 2026", skills: ["Python", "OS Internals"], ctc: "₹24 LPA", type: "Off-campus", dept: "CSE", url: "https://www.crowdstrike.com/careers" },
+  { id: "p7", role: "SDE-1", company: "Swiggy", init: "S", loc: "Bengaluru", mode: "On-site", deadline: "9 Dec 2026", skills: ["Java", "Python", "SQL"], ctc: "₹20 LPA", type: "Off-campus", dept: "CSE", url: "https://careers.swiggy.com" },
+  { id: "p8", role: "Software Developer", company: "Zerodha", init: "Z", loc: "Bengaluru", mode: "Remote", deadline: "11 Dec 2026", skills: ["Python", "SQL", "Linux"], ctc: "₹15 LPA", type: "Off-campus", dept: "CSE", url: "https://zerodha.com/careers" },
+  { id: "p9", role: "Graduate Engineer Trainee", company: "Bharat Electronics", init: "BE", loc: "Bengaluru", mode: "On-site", deadline: "27 Dec 2026", skills: ["Electronics", "C", "Signals"], ctc: "₹8.4 LPA", type: "Government", dept: "ECE", url: "https://bel-india.in" }
 ];
 
 const SCHOLARSHIPS = [
-  { id: 'sch-1', title: 'Karnataka State Post-Matric Scholarship (SSP)', provider: 'Dept. of e-Governance, Govt. of Karnataka', amount: '100% Tuition Fee Reimbursement + Maintenance', eligibility: 'Karnataka domicile B.E./B.Tech students (SC/ST/OBC/Minority/EWS)', deadline: '31 Dec 2026', url: 'https://ssp.postmatric.karnataka.gov.in/' },
-  { id: 'sch-2', title: 'AICTE Pragati Scholarship for Girl Students', provider: 'AICTE, Govt. of India', amount: '₹50,000 per annum', eligibility: 'Girl students in AICTE-approved B.E./B.Tech (Income < ₹8 Lakh/yr)', deadline: '27 Dec 2026', url: 'https://scholarships.gov.in/' },
-  { id: 'sch-3', title: 'AICTE Saksham Scholarship Scheme', provider: 'AICTE, Govt. of India', amount: '₹50,000 per annum', eligibility: 'Specially-abled students (>=40% disability) in B.E./B.Tech', deadline: '27 Dec 2026', url: 'https://scholarships.gov.in/' },
-  { id: 'sch-4', title: 'Foundation For Excellence (FFE) Grant', provider: 'FFE India Trust', amount: '₹45,000 / year + Mentorship', eligibility: 'Meritorious B.E./B.Tech students (Income < ₹3 Lakh/yr)', deadline: '15 Jan 2027', url: 'https://ffe.org/' }
+  { id: "s1", title: "Karnataka SSP — Post-Matric Scholarship for OBC and Minority Students", provider: "Government of Karnataka — Backward Classes / Minority Welfare", status: "Check portal", active: true, state: "Karnataka", type: "State", amount: "Maintenance allowance as notified", income: "As notified per scheme year", docs: "Caste/Minority cert, Income cert, Aadhaar, Bank passbook", deadline: "Apply via SSP circular", tags: ["Karnataka", "State", "OBC", "Undergraduate", "Need"], url: "https://ssp.postmatric.karnataka.gov.in" },
+  { id: "s2", title: "Karnataka SSP — Post-Matric Scholarship for SC and ST Students", provider: "Government of Karnataka — Social Welfare Department", status: "Check portal", active: true, state: "Karnataka", type: "State", amount: "Maintenance allowance and fee component", income: "As notified per scheme year", docs: "Caste cert, Income cert, Aadhaar, Bank passbook", deadline: "Window announced yearly", tags: ["Karnataka", "State", "SC", "Undergraduate", "Need"], url: "https://ssp.postmatric.karnataka.gov.in" },
+  { id: "s3", title: "INSPIRE Scholarship for Higher Education", provider: "Department of Science and Technology, Govt. of India", status: "Active", active: true, state: "All India", type: "Central", amount: "₹80,000 per year", income: "Merit based", docs: "12th Marks card, College bonafide", deadline: "As per DST notice", tags: ["All India", "Central", "Merit"], url: "https://scholarships.gov.in" },
+  { id: "s4", title: "PM YASASVI Scholarship", provider: "Ministry of Social Justice, Govt. of India", status: "Expired · 2026-11-25", active: false, state: "All India", type: "Central", amount: "Tuition & hostel allowance", income: "Up to ₹2.5 LPA", docs: "Caste cert, Income cert, Aadhaar", deadline: "25 Nov 2026", tags: ["All India", "Central", "OBC", "Undergraduate"], url: "https://scholarships.gov.in" },
+  { id: "s5", title: "Kotak Kanya Scholarship", provider: "Kotak Education Foundation", status: "Expired · 2026-11-27", active: false, state: "All India", type: "Private", amount: "Up to ₹1.5 LPA", income: "Up to ₹6 LPA", docs: "Income proof, Admission letter", deadline: "27 Nov 2026", tags: ["All India", "Private", "Girls", "Undergraduate"], url: "https://kotakeducation.org" }
 ];
 
 const COURSES = [
-  { title: 'Digital Signal Processing', provider: 'NPTEL — IIT Madras', branch: 'ECE / EEE', duration: '12 Weeks', fee: 'Free Learning', url: 'https://nptel.ac.in/' },
-  { title: 'Embedded Systems Design with ARM', provider: 'NPTEL — IIT Kharagpur', branch: 'ECE / EEE', duration: '8 Weeks', fee: 'Free Learning', url: 'https://nptel.ac.in/' },
-  { title: 'Programming, DSA using Python', provider: 'NPTEL — CMI', branch: 'All Branches', duration: '8 Weeks', fee: 'Free Learning', url: 'https://nptel.ac.in/' },
-  { title: 'Electric Vehicles & Powertrain Control', provider: 'NPTEL — IIT Delhi', branch: 'EEE / ECE / ME', duration: '12 Weeks', fee: 'Free Learning', url: 'https://nptel.ac.in/' }
+  { id: "c1", title: "Financial Management for Engineers", provider: "NPTEL", cat: "Professional Certification", mode: "Online", duration: "8 weeks · Free (exam fee for certificate)", skills: ["Finance", "Accounting", "Valuation"], url: "https://nptel.ac.in" },
+  { id: "c2", title: "Java Programming Fundamentals", provider: "Great Learning Academy", cat: "Programming", mode: "Online", duration: "8 hours · Free", skills: ["Java", "OOP"], url: "https://www.mygreatlearning.com" },
+  { id: "c3", title: "TCS iON Career Skills Programme", provider: "TCS iON", cat: "Soft Skills", mode: "Online", duration: "Self-paced · Paid", skills: ["Aptitude", "Communication"], url: "https://learning.tcsionhub.in" },
+  { id: "c4", title: "ARM Education — Embedded Systems Essentials", provider: "ARM Education", cat: "Embedded Systems", mode: "Online", duration: "Self-paced · Free resources", skills: ["Embedded C", "ARM", "RTOS"], url: "https://www.arm.com/resources/education" },
+  { id: "c5", title: "CS50x Introduction to Computer Science", provider: "Harvard University (edX)", cat: "Programming", mode: "Online", duration: "12 weeks · Free to audit", skills: ["C", "Python", "Algorithms"], url: "https://cs50.harvard.edu" },
+  { id: "c6", title: "Responsive Web Design", provider: "freeCodeCamp", cat: "Web Development", mode: "Online", duration: "300 hours · Free", skills: ["HTML", "CSS", "Accessibility"], url: "https://www.freecodecamp.org" }
 ];
 
-const GATE_DATA = {
-  ECE: {
-    title: 'Electronics & Communication Engineering (EC)',
-    pattern: 'General Aptitude (15 Marks) + Engineering Math (13 Marks) + Core ECE (72 Marks) = 100 Marks',
-    subjects: [
-      { name: 'Network Theory & Signals and Systems', weight: '18–20%', topics: 'Node/Mesh, Thevenin/Norton, Laplace, Fourier & Z-Transforms, LTI Systems' },
-      { name: 'Electronic Devices & Analog Circuits', weight: '16–18%', topics: 'PN Junction, BJT/MOSFET Amplifiers, Op-Amps, Oscillators' },
-      { name: 'Digital Circuits & Microprocessors', weight: '10–12%', topics: 'Boolean Algebra, K-Maps, Counters, FSM, 8085' },
-      { name: 'Control Systems & Communications', weight: '18–20%', topics: 'Routh-Hurwitz, Bode/Nyquist, AM/FM, PCM, BPSK/QPSK' },
-      { name: 'Electromagnetics (EMFT)', weight: '8–10%', topics: 'Maxwell Equations, Transmission Lines, Waveguides, Antennas' }
-    ]
-  },
-  CSE: {
-    title: 'Computer Science & IT (CS)',
-    pattern: 'General Aptitude (15 Marks) + Discrete & Engg. Math (13 Marks) + Core CSE (72 Marks) = 100 Marks',
-    subjects: [
-      { name: 'Programming, DSA & Algorithms', weight: '20–22%', topics: 'C Pointers, Trees, Graphs, Sorting, Greedy & DP' },
-      { name: 'Operating Systems & DBMS', weight: '16–18%', topics: 'CPU Scheduling, Deadlocks, Paging, SQL, Normalization' },
-      { name: 'Computer Networks & COA', weight: '15–17%', topics: 'TCP/IP, Routing, Pipelining, Cache Hierarchy' },
-      { name: 'Theory of Computation & Compilers', weight: '12–14%', topics: 'Finite Automata, CFG, PDA, Parsing' }
-    ]
-  },
-  EEE: {
-    title: 'Electrical Engineering (EE)',
-    pattern: 'General Aptitude (15 Marks) + Engineering Math (13 Marks) + Core EEE (72 Marks) = 100 Marks',
-    subjects: [
-      { name: 'Electric Circuits & EM Fields', weight: '16–18%', topics: '3-Phase Systems, Resonance, Two-Port Networks' },
-      { name: 'Electrical Machines & Power Systems', weight: '22–25%', topics: 'Transformers, DC/Induction/Sync Machines, Load Flow' },
-      { name: 'Power Electronics & Control', weight: '18–20%', topics: 'Choppers, Inverters, Rectifiers, Root Locus' }
-    ]
-  },
-  ME: {
-    title: 'Mechanical Engineering (ME)',
-    pattern: 'General Aptitude (15 Marks) + Engineering Math (13 Marks) + Core ME (72 Marks) = 100 Marks',
-    subjects: [
-      { name: 'Applied Mechanics & Design', weight: '22–25%', topics: 'SOM, Theory of Machines, Vibrations, Gears' },
-      { name: 'Fluid & Thermal Sciences', weight: '25–28%', topics: 'Thermodynamics, Heat Transfer, Fluid Dynamics' },
-      { name: 'Manufacturing & Industrial', weight: '18–20%', topics: 'Casting, Machining, Metrology, OR' }
-    ]
-  },
-  CE: {
-    title: 'Civil Engineering (CE)',
-    pattern: 'General Aptitude (15 Marks) + Engineering Math (13 Marks) + Core CE (72 Marks) = 100 Marks',
-    subjects: [
-      { name: 'Structural Engineering', weight: '22–25%', topics: 'Solid Mechanics, Structural Analysis, Concrete/Steel' },
-      { name: 'Geotechnical & Water Resources', weight: '22–25%', topics: 'Soil Mechanics, Foundations, Hydrology' },
-      { name: 'Environmental & Transportation', weight: '18–20%', topics: 'Water Treatment, Highway Design, Surveying' }
-    ]
-  }
+const GATE_BRANCHES = [
+  { code: "CSE", paper: "GATE CS", name: "Computer Science and Engineering", desc: "Programming, algorithms, systems, theory and databases.", meta: "15 subjects · 78 topics", color: "#2563eb" },
+  { code: "ISE", paper: "GATE CS", name: "Information Science and Engineering", desc: "Information systems, data engineering, networking and security.", meta: "14 subjects · 39 topics", color: "#0284c7" },
+  { code: "ECE", paper: "GATE EC", name: "Electronics and Communication Engineering", desc: "Circuits, devices, signals, control and communication.", meta: "12 subjects · 56 topics", color: "#7c3aed" },
+  { code: "EEE", paper: "GATE EE", name: "Electrical and Electronics Engineering", desc: "Circuits, machines, power systems and power electronics.", meta: "14 subjects · 44 topics", color: "#d97706" },
+  { code: "ME", paper: "GATE ME", name: "Mechanical Engineering", desc: "Mechanics, thermofluids, design, manufacturing and industrial.", meta: "19 subjects · 55 topics", color: "#334155" },
+  { code: "CE", paper: "GATE CE", name: "Civil Engineering", desc: "Structures, geotech, water, environment and transportation.", meta: "16 subjects · 52 topics", color: "#059669" },
+  { code: "CHE", paper: "GATE CH", name: "Chemical Engineering", desc: "Balances, transport, reactions and plant design.", meta: "14 subjects · 42 topics", color: "#e11d48" },
+  { code: "IN", paper: "GATE IN", name: "Instrumentation Engineering", desc: "Sensors, measurement, control and electronics.", meta: "14 subjects · 40 topics", color: "#9333ea" },
+  { code: "BT", paper: "GATE BT", name: "Biotechnology", desc: "Biochemistry, molecular biology, immunology and bioprocess.", meta: "15 subjects · 45 topics", color: "#65a30d" },
+  { code: "AE", paper: "GATE AE", name: "Aerospace Engineering", desc: "Aerodynamics, flight mechanics, structures and propulsion.", meta: "14 subjects · 37 topics", color: "#1d4ed8" },
+  { code: "XE", paper: "GATE XE", name: "Engineering Sciences (XE)", desc: "Mathematics, fluids, materials, solids, thermodynamics.", meta: "8 subjects · 20 topics", color: "#6366f1" }
+];
+
+const APTITUDE_TESTS = [
+  { title: "Company Pattern — TCS NQT Style", cat: "Company Specific", level: "Hard", time: "30 min", qs: "6 questions", tags: ["Percentages", "Averages", "Logical Reasoning", "DI"] },
+  { title: "Logical Reasoning — Series & Relations", cat: "Logical Reasoning", level: "Medium", time: "20 min", qs: "5 questions", tags: ["Number Series", "Blood Relations", "Coding-Decoding"] },
+  { title: "Quantitative Aptitude — Percentages & Ratios", cat: "Quantitative Aptitude", level: "Easy", time: "15 min", qs: "5 questions", tags: ["Percentages", "Ratios", "Proportions"] },
+  { title: "Quantitative Aptitude — Time, Work & Speed", cat: "Quantitative Aptitude", level: "Medium", time: "20 min", qs: "5 questions", tags: ["Time & Work", "Speed & Distance"] },
+  { title: "Technical Aptitude — DSA & Programming", cat: "Data Structures & Algorithms", level: "Medium", time: "25 min", qs: "6 questions", tags: ["Complexity", "Data Structures", "Stacks & Queues"] },
+  { title: "Verbal Ability — Grammar & Vocabulary", cat: "Verbal Ability", level: "Easy", time: "15 min", qs: "5 questions", tags: ["Synonyms", "Antonyms", "Grammar"] }
+];
+
+const FAQS = [
+  { cat: "REGISTRATION AND LOGIN", items: [
+    ["Do I need an account to browse opportunities?", "No, you can continue as a guest to browse listings, or create a free student account to save bookmarks, track applications, and build your resume."],
+    ["How do I create an account?", "Click Create Account on the opening screen and enter your name, email, branch, and graduation year."]
+  ]},
+  { cat: "RESUME BUILDER", items: [
+    ["Do I have to upload a PDF resume?", "No. You can type your details directly inside CareerConnect and print/export a clean ATS-friendly PDF anytime."],
+    ["Can I edit my resume after saving?", "Yes, all edits are saved in your browser's local storage so you can update them whenever needed."]
+  ]},
+  { cat: "INTERNSHIPS AND PLACEMENTS", items: [
+    ["Do applications happen inside CareerConnect?", "No. Every listing links directly to the company's official career portal. Use the Track button to keep records inside My Applications."],
+    ["What does Track do?", "It adds the role to your My Applications dashboard so you can track Planning, Applied, and Shortlisted stages."]
+  ]}
+];
+
+// =========================================================
+// STATE
+// =========================================================
+const state = {
+  user: JSON.parse(localStorage.getItem("cc_user") || "null"),
+  bookmarks: JSON.parse(localStorage.getItem("cc_bookmarks") || "[]"),
+  applications: JSON.parse(localStorage.getItem("cc_applications") || "[]"),
+  adminTab: "analytics",
+  schFilter: "all",
+  resume: JSON.parse(localStorage.getItem("cc_resume") || JSON.stringify({
+    name: "Keerthana KM",
+    email: "k07960581@gmail.com",
+    phone: "+916361961850",
+    location: "Mandya",
+    linkedin: "https://linkedin.com/in/keerthana-km",
+    github: "https://github.com/k07960581-sudo",
+    objective: "Motivated Electronics and Communication Engineering student with an interest in technology, innovation, and problem-solving. Eager to strengthen technical skills and contribute to real-world projects.",
+    sslc: "Adarsha Vidyalaya R.M.S.A Gundlupet · KSEAB · 2023 · 86%",
+    puc: "BGS Girls PU College · PCMB · 2025 · 90%",
+    degree: "B.E., ECE · PES College of Engineering, Mandya · 2025–2029",
+    skills: "C Programming, Python, HTML, CSS, JavaScript, SQL, PostgreSQL, Arduino, ESP32",
+    projects: "AgroTech — Smart agriculture solution integrating ESP32 sensors with AI recommendations\nCareerConnect — Student career portal with internships, placements, GATE & resume builder",
+    experience: "Technical Intern — SunEx Technologies (Docker, PostgreSQL, Linux/WSL)\nTeam Lead — SkillConnect (Curriculum design & web portal integration)"
+  }))
 };
 
-const APTITUDE_QUESTIONS = [
-  { id: 'q-1', cat: 'Quantitative', q: 'A train 150 m long passes a pole in 15 s and crosses another train of same length moving opposite in 12 s. Speed of second train?', opts: ['45 km/h', '54 km/h', '60 km/h', '72 km/h'], ans: 1, shortcut: 'Relative Speed = (L1 + L2) / Time', exp: '1st train speed = 150/15 = 10 m/s. Relative speed = 300/12 = 25 m/s. 2nd train = 15 m/s = 15 × 18/5 = 54 km/h.' },
-  { id: 'q-2', cat: 'Quantitative', q: 'If the price of a sensor increases by 25%, by what % must consumption drop to keep total cost unchanged?', opts: ['15%', '20%', '25%', '30%'], ans: 1, shortcut: '[R / (100 + R)] × 100', exp: '[25 / 125] × 100 = 20%.' },
-  { id: 'q-3', cat: 'Quantitative', q: 'A completes a PCB design in 12 days and B in 18 days. Together they take:', opts: ['6.4 days', '7.2 days', '8.0 days', '9.0 days'], ans: 1, shortcut: '(A × B) / (A + B)', exp: '(12 × 18) / (12 + 18) = 216 / 30 = 7.2 days.' },
-  { id: 'q-4', cat: 'Logical', q: 'Find the next number: 3, 8, 18, 38, 78, ?', opts: ['148', '156', '158', '162'], ans: 2, shortcut: '(Prev × 2) + 2', exp: '78 × 2 + 2 = 158.' },
-  { id: 'q-5', cat: 'Logical', q: 'If GATE is coded as HBUF, how is LOGIC coded?', opts: ['MPHJD', 'MPHID', 'NPHJD', 'MPHKD'], ans: 0, shortcut: 'Each letter +1 shift', exp: 'L→M, O→P, G→H, I→J, C→D = MPHJD.' },
-  { id: 'q-6', cat: 'Verbal', q: 'Choose the antonym of MITIGATE:', opts: ['Alleviate', 'Aggravate', 'Moderate', 'Pacify'], ans: 1, shortcut: 'Mitigate = reduce; Antonym = worsen', exp: 'Aggravate means to make worse.' },
-  { id: 'q-7', cat: 'Data Interpretation', q: 'Out of 200 students, 75% cleared Aptitude and 40% of them cleared Technical. How many cleared Technical?', opts: ['50', '60', '75', '80'], ans: 1, shortcut: '75% of 200 = 150 → 40% of 150', exp: '0.75 × 200 = 150; 0.40 × 150 = 60 students.' }
-];
+const PUBLIC_ROUTES = ["home", "companies", "internships", "placements", "scholarships", "courses", "faq", "contact"];
+const WORKSPACE_ROUTES = ["gate", "aptitude", "resume", "applications", "bookmarks", "notifications", "profile", "admin"];
 
-// ================= STATE (LOCAL STORAGE) =================
-let student = JSON.parse(localStorage.getItem('cc_student') || 'null');
-let bookmarks = JSON.parse(localStorage.getItem('cc_bookmarks') || '[]');
-let applied = JSON.parse(localStorage.getItem('cc_applied') || '[]');
-let aptAnswers = JSON.parse(localStorage.getItem('cc_apt_answers') || '{}');
-let activeGateBranch = 'ECE';
-let activeAptCat = 'All';
+function saveState() {
+  localStorage.setItem("cc_bookmarks", JSON.stringify(state.bookmarks));
+  localStorage.setItem("cc_applications", JSON.stringify(state.applications));
+  localStorage.setItem("cc_resume", JSON.stringify(state.resume));
+}
 
-// ================= NAVIGATION =================
-function showPage(pageId) {
-  document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
-  const target = document.getElementById(`page-${pageId}`);
-  if (target) target.classList.add('active');
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+}
 
-  document.querySelectorAll('.nav-link').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.page === pageId);
+// =========================================================
+// AUTH
+// =========================================================
+function initAuth() {
+  document.querySelectorAll(".auth-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".auth-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const mode = btn.dataset.authTab;
+      document.getElementById("signinForm").classList.toggle("hidden", mode !== "signin");
+      document.getElementById("signupForm").classList.toggle("hidden", mode !== "signup");
+    });
   });
 
-  document.getElementById('navLinks').classList.remove('open');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.getElementById("signinForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const email = document.getElementById("signinEmail").value.trim();
+    const name = email.split("@")[0];
+    state.user = { name, email, branch: "ECE", year: "2029", isAdmin: email === "admin@careerconnect.in" };
+    localStorage.setItem("cc_user", JSON.stringify(state.user));
+    enterApp("home");
+    showToast(`Welcome back, ${name}!`);
+  });
 
-  if (pageId === 'dashboard') renderDashboard();
-  if (pageId === 'login') loadLoginForm();
+  document.getElementById("signupForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const branch = document.getElementById("signupBranch").value;
+    const year = document.getElementById("signupYear").value;
+    state.user = { name, email, branch, year, isAdmin: false };
+    state.resume.name = name;
+    state.resume.email = email;
+    localStorage.setItem("cc_user", JSON.stringify(state.user));
+    saveState();
+    enterApp("home");
+    showToast(`Account created! Welcome, ${name}`);
+  });
+
+  document.getElementById("guestContinueBtn").addEventListener("click", () => {
+    state.user = { name: "Guest Student", email: "guest@careerconnect.in", branch: "ECE", year: "2029", isAdmin: false };
+    localStorage.setItem("cc_user", JSON.stringify(state.user));
+    enterApp("home");
+  });
+
+  const logout = () => {
+    localStorage.removeItem("cc_user");
+    state.user = null;
+    document.getElementById("appShell").classList.add("hidden");
+    document.getElementById("authScreen").classList.remove("hidden");
+  };
+  document.getElementById("logoutBtnTop").addEventListener("click", logout);
+  document.getElementById("logoutBtnSide").addEventListener("click", logout);
 }
 
-function toggleMenu() {
-  document.getElementById('navLinks').classList.toggle('open');
+function enterApp(initialRoute = "home") {
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  const u = state.user || { name: "Student" };
+  document.getElementById("userNameLabel").textContent = u.name;
+  document.getElementById("userAvatar").textContent = (u.name[0] || "S").toUpperCase();
+  navigate(initialRoute);
 }
 
-function handleHeroSearch(e) {
-  e.preventDefault();
-  const q = document.getElementById('heroSearchInput').value.trim();
-  document.getElementById('intSearch').value = q;
-  showPage('internships');
-  renderInternships();
+// =========================================================
+// ROUTING
+// =========================================================
+function navigate(route) {
+  const r = route.replace("#", "") || "home";
+  const isWorkspace = WORKSPACE_ROUTES.includes(r);
+
+  document.getElementById("publicHeader").classList.toggle("hidden", isWorkspace);
+  document.getElementById("publicMain").classList.toggle("hidden", isWorkspace);
+  document.getElementById("publicFooter").classList.toggle("hidden", isWorkspace);
+  document.getElementById("workspaceShell").classList.toggle("hidden", !isWorkspace);
+
+  document.querySelectorAll(".nav-links a").forEach(a => a.classList.toggle("active", a.dataset.route === r));
+  document.querySelectorAll(".side-link").forEach(b => b.classList.toggle("active", b.dataset.route === r));
+
+  if (r === "home") renderHome();
+  else if (r === "companies") renderCompanies();
+  else if (r === "internships") renderInternships();
+  else if (r === "placements") renderPlacements();
+  else if (r === "scholarships") renderScholarships();
+  else if (r === "courses") renderCourses();
+  else if (r === "faq") renderFaq();
+  else if (r === "contact") renderContact();
+  else if (r === "gate") renderGate();
+  else if (r === "aptitude") renderAptitude();
+  else if (r === "resume") renderResume();
+  else if (r === "applications") renderApplications();
+  else if (r === "bookmarks") renderBookmarks();
+  else if (r === "notifications") renderNotifications();
+  else if (r === "profile") renderProfile();
+  else if (r === "admin") renderAdmin();
+
+  window.scrollTo(0, 0);
 }
 
-// ================= BOOKMARKS & APPLIED =================
-function toggleBookmark(id) {
-  if (bookmarks.includes(id)) bookmarks = bookmarks.filter((x) => x !== id);
-  else bookmarks.push(id);
-  localStorage.setItem('cc_bookmarks', JSON.stringify(bookmarks));
-  renderInternships();
-  renderPlacements();
-  renderScholarships();
-  renderDashboard();
-}
+document.addEventListener("click", e => {
+  const target = e.target.closest("[data-route]");
+  if (target) {
+    e.preventDefault();
+    navigate(target.dataset.route);
+  }
+  const bm = e.target.closest("[data-bookmark]");
+  if (bm) {
+    const id = bm.dataset.bookmark;
+    const idx = state.bookmarks.indexOf(id);
+    if (idx === -1) { state.bookmarks.push(id); bm.classList.add("saved"); bm.textContent = "★"; showToast("Saved to bookmarks"); }
+    else { state.bookmarks.splice(idx, 1); bm.classList.remove("saved"); bm.textContent = "☆"; showToast("Removed from bookmarks"); }
+    saveState();
+  }
+  const tr = e.target.closest("[data-track]");
+  if (tr) {
+    const [title, company] = tr.dataset.track.split("||");
+    if (!state.applications.some(a => a.title === title && a.company === company)) {
+      state.applications.push({ id: Date.now(), title, company, status: "Planning", date: new Date().toLocaleDateString() });
+      saveState();
+      showToast(`Tracking "${title}" in My Applications`);
+    } else {
+      showToast("Already tracking this role");
+    }
+  }
+});
 
-function toggleApplied(id) {
-  if (applied.includes(id)) applied = applied.filter((x) => x !== id);
-  else applied.push(id);
-  localStorage.setItem('cc_applied', JSON.stringify(applied));
-  renderInternships();
-  renderPlacements();
-  renderDashboard();
-}
-
-// ================= RENDERERS =================
-function renderHeroClosing() {
-  document.getElementById('heroClosingList').innerHTML = CLOSING_THIS_MONTH.map(
-    (item) => `
-      <div class="closing-item" onclick="showPage('${item.page}')">
-        <div class="date-badge">${item.day}</div>
-        <div class="closing-info">
-          <strong>${item.title}</strong>
-          <span>${item.subtitle}</span>
+// =========================================================
+// PUBLIC PAGES
+// =========================================================
+function renderHome() {
+  document.getElementById("publicMain").innerHTML = `
+    <div class="hero-wrap">
+      <div class="hero">
+        <div>
+          <span class="pill-badge">✨ Built for college students</span>
+          <h1>Your career starts <span>here</span>, not after graduation.</h1>
+          <p>Discover verified internships, placements, scholarships and courses. Build an ATS-friendly resume, prepare for aptitude and GATE, and never miss a deadline again.</p>
+          <div class="hero-search">
+            <input type="text" id="heroSearchInput" placeholder="Search internships, companies, skills..." />
+            <button class="btn btn-primary" data-route="internships">Start exploring</button>
+          </div>
+          <div class="hero-meta">
+            <span>🏢 67 verified companies</span>
+            <span>💼 52 live opportunities</span>
+            <span>🔔 Deadline reminders</span>
+          </div>
         </div>
-        <span class="closing-date">${item.date}</span>
+        <div class="closing-card">
+          <div class="closing-head">
+            <h3>Closing this month</h3>
+            <span class="badge-soft">Updated today</span>
+          </div>
+          <div class="closing-item">
+            <div style="display:flex;gap:10px;align-items:center"><div class="date-box">27</div><div><strong style="font-size:13.5px">Graduate Engineer Trainee</strong><div class="card-sub">Bharat Electronics · government job</div></div></div>
+            <span class="card-sub">27 Dec 2026</span>
+          </div>
+          <div class="closing-item">
+            <div style="display:flex;gap:10px;align-items:center"><div class="date-box">28</div><div><strong style="font-size:13.5px">Software Engineer</strong><div class="card-sub">Palo Alto Networks · off campus drive</div></div></div>
+            <span class="card-sub">28 Dec 2026</span>
+          </div>
+          <div class="closing-item">
+            <div style="display:flex;gap:10px;align-items:center"><div class="date-box">30</div><div><strong style="font-size:13.5px">Scientist B</strong><div class="card-sub">DRDO · government job</div></div></div>
+            <span class="card-sub">30 Dec 2026</span>
+          </div>
+          <div class="closing-stats">
+            <div><strong>67</strong><span>Companies</span></div>
+            <div><strong>29</strong><span>Scholarships</span></div>
+            <div><strong>26</strong><span>Courses</span></div>
+          </div>
+        </div>
       </div>
-    `
-  ).join('');
+    </div>
+
+    <div class="container">
+      <div class="eyebrow">QUICK ACCESS</div>
+      <h2 class="section-title">Everything you need, one click away</h2>
+      <p class="section-sub" style="margin-bottom:18px">Six workspaces that cover the whole journey from first internship to final placement.</p>
+      <div class="grid-3">
+        ${[
+          ["💼","Internships","Paid, remote and summer roles","internships"],
+          ["🎯","Placements","Campus and off-campus drives","placements"],
+          ["🛡️","Scholarships","Government and private funding","scholarships"],
+          ["📖","Courses","Certifications that get noticed","courses"],
+          ["🧠","Aptitude","Timed mock tests and drills","aptitude"],
+          ["🎓","GATE Prep","Branch-wise papers and PYQs","gate"]
+        ].map(x => `
+          <div class="card card-hover quick-card" data-route="${x[3]}">
+            <div class="quick-left"><div class="icon-box">${x[0]}</div><div><div class="card-title">${x[1]}</div><div class="card-sub">${x[2]}</div></div></div>
+            <span>→</span>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="section-head">
+        <div><div class="eyebrow">LATEST</div><h2 class="section-title">Fresh internships</h2><p class="section-sub">Roles added and re-verified from official company career pages.</p></div>
+        <button class="btn-link" data-route="internships">View all →</button>
+      </div>
+      <div class="grid-3">
+        ${INTERNSHIPS.slice(3,6).map(i => opportunityCard(i, i.stipend)).join("")}
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="section-head">
+        <div><div class="eyebrow">PLACEMENTS</div><h2 class="section-title">Placement &amp; job opportunities</h2><p class="section-sub">Campus recruitment, off-campus drives and government recruitment.</p></div>
+        <button class="btn-link" data-route="placements">View all →</button>
+      </div>
+      <div class="grid-3">
+        ${PLACEMENTS.slice(5,8).map(p => opportunityCard(p, p.ctc)).join("")}
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="grid-2">
+        <div>
+          <div class="section-head"><div><div class="eyebrow">FUNDING</div><h2 class="section-title">Featured scholarships</h2></div><button class="btn-link" data-route="scholarships">View all →</button></div>
+          ${SCHOLARSHIPS.slice(0,3).map(s => `
+            <div class="card" style="margin-bottom:12px;flex-direction:row;justify-content:space-between;align-items:center">
+              <div class="card-title-row"><div class="icon-box green">🛡️</div><div><div class="card-title" style="font-size:14px">${s.title.slice(0,36)}...</div><div class="card-sub">${s.provider.slice(0,34)}...</div></div></div>
+              <span class="price-text" style="font-size:12px">${s.amount}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div>
+          <div class="section-head"><div><div class="eyebrow">UPSKILL</div><h2 class="section-title">Recommended courses</h2></div><button class="btn-link" data-route="courses">View all →</button></div>
+          ${COURSES.slice(0,3).map(c => `
+            <div class="card" style="margin-bottom:12px;flex-direction:row;justify-content:space-between;align-items:center">
+              <div class="card-title-row"><div class="icon-box">📖</div><div><div class="card-title" style="font-size:14px">${c.title}</div><div class="card-sub">${c.duration}</div></div></div>
+              <span class="card-sub" style="font-weight:600">${c.provider}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="section-head">
+        <div><div class="eyebrow">COMPANY DIRECTORY</div><h2 class="section-title">Companies hiring students like you</h2><p class="section-sub">Explore 50+ organisations across software, core engineering, finance and government.</p></div>
+        <button class="btn-link" data-route="companies">View all →</button>
+      </div>
+      <div class="grid-5">
+        ${COMPANIES.slice(0,10).map(c => `
+          <div class="card card-hover" style="align-items:center;text-align:center;padding:18px" data-route="companies">
+            <div class="icon-box">${c.init}</div>
+            <strong style="font-size:13.5px">${c.name}</strong>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="grid-2">
+        <div class="banner banner-purple">
+          <div class="eyebrow" style="color:#e9d5ff">APTITUDE</div>
+          <h2 style="font-size:24px">Practice the tests that get you shortlisted</h2>
+          <p>Topic-wise drills and timed mocks in quant, reasoning, verbal and technical aptitude.</p>
+          <button class="btn btn-light" data-route="aptitude">Start practising →</button>
+        </div>
+        <div class="banner banner-dark">
+          <div class="eyebrow" style="color:#94a3b8">GATE</div>
+          <h2 style="font-size:24px">Branch-wise GATE preparation, organised</h2>
+          <p>Subject-wise practice, previous year questions and full-length mocks with detailed solutions.</p>
+          <button class="btn btn-light" data-route="gate">Open GATE prep →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="cta-box">
+        <div>
+          <h2 class="section-title" style="margin-bottom:10px">Create your free student account</h2>
+          <p class="page-subtitle">Build an ATS-friendly resume inside CareerConnect, discover internships, scholarships and openings, bookmark what matters and track every application in one place.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" data-route="resume">Open Resume Builder</button>
+            <button class="btn btn-outline" data-route="profile">Student Profile</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="mini-feature">📄 Resume builder</div>
+          <div class="mini-feature">✨ GATE preparation</div>
+          <div class="mini-feature">🔔 Deadline alerts</div>
+          <div class="mini-feature">📋 Application tracking</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function opportunityCard(item, pay) {
+  const saved = state.bookmarks.includes(item.id);
+  return `
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title-row">
+          <div class="icon-box">${item.init}</div>
+          <div>
+            <div class="card-title">${item.role}</div>
+            <div class="card-sub">${item.company}</div>
+          </div>
+        </div>
+        <button class="bookmark-btn ${saved ? 'saved' : ''}" data-bookmark="${item.id}" title="Bookmark">${saved ? '★' : '☆'}</button>
+      </div>
+      <div class="card-meta">
+        <span>📍 ${item.loc}</span>
+        <span>🕒 ${item.mode}</span>
+        <span>📅 ${item.deadline}</span>
+      </div>
+      <div class="tags">${item.skills.map(s => `<span class="tag">${s}</span>`).join("")}</div>
+      <div class="price-text">${pay}</div>
+      <div class="card-actions">
+        <a href="${item.url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Apply officially ↗</a>
+        <button class="btn btn-outline btn-sm" data-track="${item.role}||${item.company}">⇄ Track</button>
+      </div>
+    </div>
+  `;
 }
 
 function renderCompanies() {
-  const q = (document.getElementById('compSearch')?.value || '').toLowerCase();
-  const list = COMPANIES.filter((c) => c.name.toLowerCase().includes(q) || c.category.toLowerCase().includes(q));
-  document.getElementById('companiesGrid').innerHTML = list.map(
-    (c) => `
-      <div class="card">
-        <div>
-          <span class="badge indigo">${c.category}</span>
-          <h3 style="margin-top:10px;font-size:17px;">${c.name}</h3>
-          <p class="muted" style="margin-top:4px;">${c.location} • <strong>${c.ctc}</strong></p>
-          <p class="muted" style="margin-top:6px;">${c.process}</p>
-          <div class="chip-row" style="margin-top:10px;">${c.branches.map((b) => `<span class="chip">${b}</span>`).join('')}</div>
+  document.getElementById("publicMain").innerHTML = `
+    <div class="container">
+      <div class="eyebrow">COMPANY DIRECTORY</div>
+      <h1 class="page-title">67 verified companies hiring students</h1>
+      <p class="page-subtitle">Every profile links to the official careers page. Departments, roles and skills are maintained by the CareerConnect team.</p>
+      <div class="filter-bar">
+        <div class="filter-row">
+          <input type="text" id="compSearch" placeholder="Search by company name..." />
+          <select id="compInd">
+            <option value="">All industries</option>
+            ${[...new Set(COMPANIES.map(c => c.industry))].map(i => `<option value="${i}">${i}</option>`).join("")}
+          </select>
         </div>
-        <div class="card-actions">
-          <a href="${c.url}" target="_blank" rel="noreferrer" class="btn-link full" style="margin-left:0;text-align:center;">Official Career Portal ↗</a>
-        </div>
+        <div class="result-count" id="compCount">${COMPANIES.length} results shown</div>
       </div>
-    `
-  ).join('');
+      <div class="grid-3" id="compGrid"></div>
+    </div>
+  `;
+  const draw = () => {
+    const q = document.getElementById("compSearch").value.toLowerCase();
+    const ind = document.getElementById("compInd").value;
+    const list = COMPANIES.filter(c => c.name.toLowerCase().includes(q) && (!ind || c.industry === ind));
+    document.getElementById("compCount").textContent = `${list.length} results`;
+    document.getElementById("compGrid").innerHTML = list.map(c => `
+      <div class="card">
+        <div class="card-title-row"><div class="icon-box">${c.init}</div><div><div class="card-title">${c.name}</div><div class="card-sub">${c.industry}</div></div></div>
+        <p class="card-sub">${c.name} is a ${c.industry.toLowerCase()} organisation headquartered in ${c.hq}.</p>
+        <div class="tags">${c.depts.map(d => `<span class="tag tag-purple">${d}</span>`).join("")}</div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:auto"><span>📍 ${c.hq}</span><span>→</span></div>
+      </div>
+    `).join("");
+  };
+  document.getElementById("compSearch").addEventListener("input", draw);
+  document.getElementById("compInd").addEventListener("change", draw);
+  draw();
 }
 
 function renderInternships() {
-  const q = (document.getElementById('intSearch')?.value || '').toLowerCase();
-  const br = document.getElementById('intBranch')?.value || 'All';
-  const md = document.getElementById('intMode')?.value || 'All';
-  const list = INTERNSHIPS.filter(
-    (i) =>
-      (br === 'All' || i.branches.includes(br)) &&
-      (md === 'All' || i.mode === md) &&
-      (i.title.toLowerCase().includes(q) || i.company.toLowerCase().includes(q) || i.skills.some((s) => s.toLowerCase().includes(q)))
-  );
-  document.getElementById('internshipsGrid').innerHTML = list.length
-    ? list.map(
-        (i) => `
-          <div class="card">
-            <div>
-              <div class="card-top">
-                <span class="badge">${i.domain}</span>
-                <span class="badge gray">${i.mode}</span>
-              </div>
-              <h3 style="margin-top:10px;">${i.title}</h3>
-              <p style="font-size:13.5px;font-weight:600;color:#4f46e5;margin-top:2px;">${i.company} • ${i.location}</p>
-              <p class="muted" style="margin-top:4px;">Stipend: <strong>${i.stipend}</strong> • Deadline: <span class="deadline-text">${i.deadline}</span></p>
-              <div class="chip-row" style="margin-top:10px;">${i.skills.map((s) => `<span class="chip">${s}</span>`).join('')}</div>
-            </div>
-            <div class="card-actions">
-              <button class="btn-outline-dark ${bookmarks.includes(i.id) ? 'saved' : ''}" onclick="toggleBookmark('${i.id}')">${bookmarks.includes(i.id) ? 'Saved' : 'Save'}</button>
-              <button class="btn-outline-dark ${applied.includes(i.id) ? 'applied' : ''}" onclick="toggleApplied('${i.id}')">${applied.includes(i.id) ? 'Applied' : 'Mark Applied'}</button>
-              <a href="${i.url}" target="_blank" rel="noreferrer" class="btn-link">Apply ↗</a>
-            </div>
-          </div>
-        `
-      ).join('')
-    : '<p class="muted">No internships match your search filter.</p>';
+  document.getElementById("publicMain").innerHTML = `
+    <div class="container">
+      <div class="eyebrow">INTERNSHIPS</div>
+      <h1 class="page-title">Internships that actually hire students</h1>
+      <p class="page-subtitle">Filter by department, work mode and location. Every listing opens the company's official application page.</p>
+      <div class="filter-bar">
+        <div class="filter-row">
+          <input type="text" id="intSearch" placeholder="Search internship roles..." />
+          <select id="intDept"><option value="">All departments</option><option value="CSE">CSE</option><option value="ECE">ECE</option></select>
+          <select id="intMode"><option value="">Any work mode</option><option value="Hybrid">Hybrid</option><option value="On-site">On-site</option><option value="Remote">Remote</option></select>
+        </div>
+        <div class="result-count" id="intCount"></div>
+      </div>
+      <div class="grid-3" id="intGrid"></div>
+    </div>
+  `;
+  const draw = () => {
+    const q = document.getElementById("intSearch").value.toLowerCase();
+    const d = document.getElementById("intDept").value;
+    const m = document.getElementById("intMode").value;
+    const list = INTERNSHIPS.filter(i => (i.role + i.company).toLowerCase().includes(q) && (!d || i.dept === d) && (!m || i.mode === m));
+    document.getElementById("intCount").textContent = `${list.length} results`;
+    document.getElementById("intGrid").innerHTML = list.map(i => opportunityCard(i, i.stipend)).join("");
+  };
+  document.getElementById("intSearch").addEventListener("input", draw);
+  document.getElementById("intDept").addEventListener("change", draw);
+  document.getElementById("intMode").addEventListener("change", draw);
+  draw();
 }
 
 function renderPlacements() {
-  const br = document.getElementById('plcBranch')?.value || 'All';
-  const list = PLACEMENTS.filter((p) => br === 'All' || p.branches.includes(br));
-  document.getElementById('placementsGrid').innerHTML = list.map(
-    (p) => `
-      <div class="card">
-        <div>
-          <div class="card-top">
-            <span class="badge green">${p.type}</span>
-            <strong style="font-size:14px;">${p.ctc}</strong>
-          </div>
-          <h3 style="margin-top:10px;">${p.role}</h3>
-          <p style="font-size:13.5px;font-weight:600;color:#4f46e5;">${p.company} • ${p.location}</p>
-          <p class="muted" style="margin-top:4px;">Branches: ${p.branches.join(', ')} • Deadline: <span class="deadline-text">${p.deadline}</span></p>
+  document.getElementById("publicMain").innerHTML = `
+    <div class="container">
+      <div class="eyebrow">PLACEMENTS &amp; JOBS</div>
+      <h1 class="page-title">Placement opportunities across every sector</h1>
+      <p class="page-subtitle">Campus drives, off-campus recruitment, full-time roles and government recruitment — all linking to official application pages.</p>
+      <div class="filter-bar">
+        <div class="filter-row">
+          <input type="text" id="plcSearch" placeholder="Search job roles..." />
+          <select id="plcType"><option value="">All job types</option><option value="Campus">Campus</option><option value="Off-campus">Off-campus</option><option value="Government">Government</option></select>
+          <select id="plcDept"><option value="">All departments</option><option value="CSE">CSE</option><option value="ECE">ECE</option></select>
         </div>
-        <div class="card-actions">
-          <button class="btn-outline-dark ${bookmarks.includes(p.id) ? 'saved' : ''}" onclick="toggleBookmark('${p.id}')">${bookmarks.includes(p.id) ? 'Saved' : 'Save'}</button>
-          <button class="btn-outline-dark ${applied.includes(p.id) ? 'applied' : ''}" onclick="toggleApplied('${p.id}')">${applied.includes(p.id) ? 'Applied' : 'Mark Applied'}</button>
-          <a href="${p.url}" target="_blank" rel="noreferrer" class="btn-link">Apply ↗</a>
-        </div>
+        <div class="result-count" id="plcCount"></div>
       </div>
-    `
-  ).join('');
+      <div class="grid-3" id="plcGrid"></div>
+    </div>
+  `;
+  const draw = () => {
+    const q = document.getElementById("plcSearch").value.toLowerCase();
+    const t = document.getElementById("plcType").value;
+    const d = document.getElementById("plcDept").value;
+    const list = PLACEMENTS.filter(p => (p.role + p.company).toLowerCase().includes(q) && (!t || p.type === t) && (!d || p.dept === d));
+    document.getElementById("plcCount").textContent = `${list.length} results`;
+    document.getElementById("plcGrid").innerHTML = list.map(p => opportunityCard(p, p.ctc)).join("");
+  };
+  document.getElementById("plcSearch").addEventListener("input", draw);
+  document.getElementById("plcType").addEventListener("change", draw);
+  document.getElementById("plcDept").addEventListener("change", draw);
+  draw();
 }
 
 function renderScholarships() {
-  document.getElementById('scholarshipsGrid').innerHTML = SCHOLARSHIPS.map(
-    (s) => `
-      <div class="card">
-        <div>
-          <div class="card-top">
-            <span class="badge amber">Verified Scheme</span>
-            <span class="deadline-text" style="font-size:12px;">Closes: ${s.deadline}</span>
-          </div>
-          <h3 style="margin-top:10px;">${s.title}</h3>
-          <p class="muted">${s.provider}</p>
-          <p style="font-size:13.5px;margin-top:6px;">Award: <strong>${s.amount}</strong></p>
-          <p class="muted" style="margin-top:4px;">${s.eligibility}</p>
-        </div>
-        <div class="card-actions">
-          <button class="btn-outline-dark ${bookmarks.includes(s.id) ? 'saved' : ''}" onclick="toggleBookmark('${s.id}')">${bookmarks.includes(s.id) ? 'Saved' : 'Save Alert'}</button>
-          <a href="${s.url}" target="_blank" rel="noreferrer" class="btn-link">Official Portal ↗</a>
+  document.getElementById("publicMain").innerHTML = `
+    <div class="container">
+      <div class="eyebrow">SCHOLARSHIPS</div>
+      <h1 class="page-title">Funding built for B.E. and B.Tech students</h1>
+      <p class="page-subtitle">Government, state, merit, need and category-based schemes, with Karnataka undergraduate schemes shown first.</p>
+      <div class="info-banner">
+        <strong>6 active · 20 expired · 2 Karnataka schemes</strong>
+        <p>Karnataka UG students normally start with the State Scholarship Portal (SSP) for state post-matric schemes and the National Scholarship Portal (NSP) for central schemes.</p>
+        <div class="info-links">
+          <a href="https://ssp.postmatric.karnataka.gov.in" target="_blank" class="pill-link">Karnataka SSP ↗</a>
+          <a href="https://scholarships.gov.in" target="_blank" class="pill-link">National Scholarship Portal ↗</a>
+          <a href="https://www.aicte-india.org" target="_blank" class="pill-link">AICTE Pragati ↗</a>
         </div>
       </div>
-    `
-  ).join('');
+      <div class="tab-row">
+        <button class="tab-pill ${state.schFilter==='all'?'active':''}" onclick="state.schFilter='all';renderScholarships()">All schemes</button>
+        <button class="tab-pill ${state.schFilter==='active'?'active':''}" onclick="state.schFilter='active';renderScholarships()">Active</button>
+        <button class="tab-pill ${state.schFilter==='expired'?'active':''}" onclick="state.schFilter='expired';renderScholarships()">Expired</button>
+      </div>
+      <div class="grid-2">
+        ${SCHOLARSHIPS.filter(s => state.schFilter === 'all' || (state.schFilter === 'active' ? s.active : !s.active)).map(s => `
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-row"><div class="icon-box green">🛡️</div><div><div class="card-title">${s.title}</div><div class="card-sub">${s.provider}</div></div></div>
+              <button class="bookmark-btn ${state.bookmarks.includes(s.id)?'saved':''}" data-bookmark="${s.id}">${state.bookmarks.includes(s.id)?'★':'☆'}</button>
+            </div>
+            <div class="tags">
+              <span class="tag ${s.active?'tag-green':'tag-red'}">${s.status}</span>
+              ${s.tags.map((t,idx) => `<span class="tag ${idx>=1?'tag-purple':''}">${t}</span>`).join("")}
+            </div>
+            <div class="grid-2" style="gap:10px;font-size:12.5px">
+              <div><div class="card-sub">AMOUNT</div><strong style="color:var(--green)">${s.amount}</strong></div>
+              <div><div class="card-sub">INCOME LIMIT</div><span>${s.income}</span></div>
+              <div><div class="card-sub">DOCUMENTS</div><span>${s.docs}</span></div>
+              <div><div class="card-sub">DEADLINE</div><span>${s.deadline}</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">
+              <span class="card-sub">Checked 7 Nov 2026</span>
+              <a href="${s.url}" target="_blank" class="btn btn-primary btn-sm">Official portal ↗</a>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
 }
 
 function renderCourses() {
-  document.getElementById('coursesGrid').innerHTML = COURSES.map(
-    (c) => `
-      <div class="card">
-        <div>
-          <div class="card-top">
-            <span class="badge indigo">${c.provider}</span>
-            <span class="muted">${c.duration}</span>
+  document.getElementById("publicMain").innerHTML = `
+    <div class="container">
+      <div class="eyebrow">COURSES &amp; CERTIFICATIONS</div>
+      <h1 class="page-title">Learn the skills recruiters screen for</h1>
+      <p class="page-subtitle">Free and paid programmes from NPTEL, Coursera, Microsoft Learn, AWS, Cisco and more.</p>
+      <div class="grid-3">
+        ${COURSES.map(c => `
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-row"><div class="icon-box">📖</div><div><div class="card-title">${c.title}</div><div class="card-sub">${c.provider}</div></div></div>
+              <button class="bookmark-btn ${state.bookmarks.includes(c.id)?'saved':''}" data-bookmark="${c.id}">${state.bookmarks.includes(c.id)?'★':'☆'}</button>
+            </div>
+            <div class="tags">
+              <span class="tag tag-purple">${c.cat}</span>
+              <span class="tag tag-purple">${c.mode}</span>
+              <span class="tag tag-green">✓ Certificate</span>
+            </div>
+            <div class="tags">${c.skills.map(s => `<span class="tag">${s}</span>`).join("")}</div>
+            <div class="card-sub">🕒 ${c.duration}</div>
+            <a href="${c.url}" target="_blank" class="btn btn-primary btn-sm" style="margin-top:auto">Enrol on official site ↗</a>
           </div>
-          <h3 style="margin-top:10px;">${c.title}</h3>
-          <p class="muted" style="margin-top:4px;">Branch: <strong>${c.branch}</strong> • ${c.fee}</p>
-        </div>
-        <div class="card-actions">
-          <a href="${c.url}" target="_blank" rel="noreferrer" class="btn-link" style="margin-left:0;">Open Course ↗</a>
-        </div>
+        `).join("")}
       </div>
-    `
-  ).join('');
+    </div>
+  `;
 }
 
-function renderGate() {
-  document.getElementById('gateTabs').innerHTML = Object.keys(GATE_DATA)
-    .map((b) => `<button class="pill ${activeGateBranch === b ? 'active' : ''}" onclick="activeGateBranch='${b}';renderGate();">${b}</button>`)
-    .join('');
+function renderFaq() {
+  document.getElementById("publicMain").innerHTML = `
+    <div class="container" style="max-width:860px">
+      <div class="eyebrow">HELP CENTRE</div>
+      <h1 class="page-title">Frequently asked questions</h1>
+      <p class="page-subtitle">Everything about accounts, the resume tools, exam prep and tracking your applications.</p>
+      ${FAQS.map(group => `
+        <div style="margin-bottom:26px">
+          <div class="eyebrow" style="margin-bottom:10px">${group.cat}</div>
+          ${group.items.map(([q,a]) => `
+            <div class="faq-item">
+              <button class="faq-q" onclick="this.parentElement.classList.toggle('open')"><span>${q}</span><span>⌄</span></button>
+              <div class="faq-a">${a}</div>
+            </div>
+          `).join("")}
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
 
-  const info = GATE_DATA[activeGateBranch];
-  document.getElementById('gateContent').innerHTML = `
-    <div class="card" style="background:#eef2ff;border-color:#c7d2fe;margin-bottom:16px;">
-      <h2>${info.title}</h2>
-      <p style="font-size:13.5px;color:#312e81;">${info.pattern}</p>
+function renderContact() {
+  document.getElementById("publicMain").innerHTML = `
+    <div class="container">
+      <div class="eyebrow">CONTACT &amp; FEEDBACK</div>
+      <h1 class="page-title">Tell us what needs fixing or what you need next</h1>
+      <p class="page-subtitle">Report an expired opportunity, request a company or scholarship, or ask anything about the platform.</p>
+      <div class="grid-2" style="align-items:start">
+        <form class="card" onsubmit="event.preventDefault();showToast('Message submitted! Thank you for your feedback.');this.reset()">
+          <div class="form-row">
+            <div class="form-group"><label>Name</label><input required value="${state.user?.name || ''}" /></div>
+            <div class="form-group"><label>Email</label><input type="email" required value="${state.user?.email || ''}" /></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Category</label><select><option>General</option><option>Content correction</option><option>Feature request</option></select></div>
+            <div class="form-group"><label>Subject</label><input placeholder="Short summary" required /></div>
+          </div>
+          <div class="form-group"><label>Message</label><textarea rows="5" placeholder="Describe your question or the issue you found..." required></textarea></div>
+          <button class="btn btn-primary">Send message</button>
+        </form>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card"><div class="icon-box">💬</div><h3>Content corrections</h3><p class="card-sub">Found an expired deadline or a changed application link? Choose Content correction and include the company name.</p></div>
+          <div class="card"><div class="icon-box">✉️</div><h3>Response times</h3><p class="card-sub">Submissions are stored in the feedback queue and reviewed during working days.</p></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// =========================================================
+// WORKSPACE PAGES
+// =========================================================
+function renderGate() {
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="eyebrow">ENGINEERING LEARNING &amp; GATE PREPARATION</div>
+    <h1 class="page-title">Branch-wise curriculum, concept notes and mocks</h1>
+    <p class="page-subtitle">Every branch from first year to final year, mapped to its official GATE syllabus with formulas, solved examples and practice tests.</p>
+    <div class="grid-4" style="margin-bottom:22px">
+      <div class="card"><div class="card-sub">Topics completed</div><strong style="font-size:24px">0</strong><div class="card-sub">of 510 across branches</div></div>
+      <div class="card"><div class="card-sub">In progress</div><strong style="font-size:24px">4</strong><div class="card-sub">topics opened</div></div>
+      <div class="card"><div class="card-sub">Tests taken</div><strong style="font-size:24px">0</strong><div class="card-sub">quizzes &amp; mocks</div></div>
+      <div class="card"><div class="card-sub">Average accuracy</div><strong style="font-size:24px">0%</strong><div class="card-sub">across GATE practice</div></div>
+    </div>
+    <div class="card" style="margin-bottom:24px">
+      <h3>Continue where you left off</h3>
+      <div class="grid-3">
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px"><div class="eyebrow">ENGINEERING MATHEMATICS</div><strong>Vector calculus and complex analysis</strong><div class="card-sub">learning · 0/3 concepts ticked</div></div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px"><div class="eyebrow">ENGINEERING MATHEMATICS</div><strong>Matrices, eigenvalues and transform methods</strong><div class="card-sub">learning · 0/3 concepts ticked</div></div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px"><div class="eyebrow">NETWORKS, SIGNALS &amp; SYSTEMS</div><strong>DC and AC circuit analysis</strong><div class="card-sub">learning · 1/3 concepts ticked</div></div>
+      </div>
+    </div>
+    <h2 style="font-size:20px;margin-bottom:12px">Choose your branch</h2>
+    <div class="grid-3" style="margin-bottom:24px">
+      ${GATE_BRANCHES.map(b => `
+        <div class="card card-hover" onclick="showToast('Opened ${b.code} syllabus')">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="background:${b.color};color:#fff;font-weight:700;padding:8px 12px;border-radius:9px;font-size:13px">${b.code}</div>
+            <span class="badge-soft">${b.paper}</span>
+          </div>
+          <div class="card-title">${b.name}</div>
+          <div class="card-sub">${b.desc}</div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:auto"><span>${b.meta}</span><span style="color:var(--primary);font-weight:600">Open →</span></div>
+        </div>
+      `).join("")}
     </div>
     <div class="grid-2">
-      ${info.subjects
-        .map(
-          (s) => `
-          <div class="card">
-            <div class="card-top">
-              <strong>${s.name}</strong>
-              <span class="badge green">${s.weight}</span>
-            </div>
-            <p class="muted"><strong>Core Topics:</strong> ${s.topics}</p>
+      <div class="card"><h3>GATE performance analysis</h3><p class="card-sub">No attempts yet. Take a topic quiz or a full-length mock and your accuracy and progress appear here.</p></div>
+      <div class="card">
+        <h3>Full-length mock tests</h3>
+        ${[["Computer Science & IT","CS · 8 questions"],["Electronics & Communication","EC · 5 questions"],["Electrical Engineering","EE · 4 questions"],["Mechanical Engineering","ME · 4 questions"],["General Aptitude","3 questions"]].map(m => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+            <div><strong style="font-size:13.5px">${m[0]}</strong><div class="card-sub">${m[1]}</div></div>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Starting ${m[0]} mock test...')">Start</button>
           </div>
-        `
-        )
-        .join('')}
+        `).join("")}
+      </div>
     </div>
   `;
 }
 
 function renderAptitude() {
-  const cats = ['All', 'Quantitative', 'Logical', 'Verbal', 'Data Interpretation'];
-  document.getElementById('aptCats').innerHTML = cats
-    .map((c) => `<button class="pill ${activeAptCat === c ? 'active' : ''}" onclick="activeAptCat='${c}';renderAptitude();">${c}</button>`)
-    .join('');
-
-  const correct = APTITUDE_QUESTIONS.filter((q) => aptAnswers[q.id] === q.ans).length;
-  const attempted = Object.keys(aptAnswers).length;
-  document.getElementById('aptScoreLabel').textContent = `${correct} / ${attempted} Correct`;
-
-  const list = APTITUDE_QUESTIONS.filter((q) => activeAptCat === 'All' || q.cat === activeAptCat);
-  document.getElementById('aptitudeList').innerHTML = list
-    .map((q, idx) => {
-      const chosen = aptAnswers[q.id];
-      const done = chosen !== undefined;
-      return `
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="grid-3" style="margin-bottom:22px">
+      <div class="card"><div class="card-sub">TESTS TAKEN</div><strong style="font-size:26px">0</strong></div>
+      <div class="card"><div class="card-sub">AVERAGE ACCURACY</div><strong style="font-size:26px;color:var(--primary)">0%</strong></div>
+      <div class="card"><div class="card-sub">BEST SCORE</div><strong style="font-size:26px">—</strong></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:22px">
+      ${APTITUDE_TESTS.map(t => `
         <div class="card">
-          <div class="card-top">
-            <span class="badge gray">${q.cat}</span>
-            <span class="muted">Question ${idx + 1}</span>
+          <div class="card-title-row"><div class="icon-box">🧠</div><div><div class="card-title">${t.title}</div><div class="card-sub">${t.cat}</div></div></div>
+          <div class="tags"><span class="tag tag-purple">${t.level}</span><span class="tag tag-purple">🕒 ${t.time}</span><span class="tag tag-purple">${t.qs}</span></div>
+          <div class="tags">${t.tags.map(x => `<span class="tag">${x}</span>`).join("")}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto">
+            <span class="card-sub">0 attempt(s)</span>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Launching ${t.title}...')">Start test →</button>
           </div>
-          <p style="font-weight:600;margin-top:6px;">${q.q}</p>
-          <div class="options-grid">
-            ${q.opts
-              .map((opt, oi) => {
-                let cls = 'opt-btn';
-                if (done) {
-                  if (oi === q.ans) cls += ' correct';
-                  else if (oi === chosen) cls += ' wrong';
-                }
-                return `<button class="${cls}" onclick="pickAnswer('${q.id}', ${oi})">${String.fromCharCode(65 + oi)}. ${opt}</button>`;
-              })
-              .join('')}
-          </div>
-          ${
-            done
-              ? `<div class="solution-box"><strong>Shortcut:</strong> ${q.shortcut}<br/><strong>Explanation:</strong> ${q.exp}</div>`
-              : ''
-          }
         </div>
-      `;
-    })
-    .join('');
+      `).join("")}
+    </div>
+    <div class="card"><h3>Test history</h3><p class="card-sub">No attempts yet. Your scores and weak topics appear here after your first test.</p></div>
+  `;
 }
 
-function pickAnswer(qId, oi) {
-  aptAnswers[qId] = oi;
-  localStorage.setItem('cc_apt_answers', JSON.stringify(aptAnswers));
-  renderAptitude();
-}
+function renderResume() {
+  const r = state.resume;
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="section-head no-print">
+      <div><div class="eyebrow">RESUME BUILDER</div><h1 class="page-title">Build your resume inside CareerConnect</h1></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="tag tag-green">85% complete</span>
+        <button class="btn btn-outline btn-sm" onclick="window.print()">↓ PDF</button>
+        <button class="btn btn-primary btn-sm" id="saveResumeBtn">Save resume</button>
+      </div>
+    </div>
+    <div class="resume-layout">
+      <div class="resume-form-col" style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <h3>Personal information</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Full name</label><input id="rName" value="${r.name}" /></div>
+            <div class="form-group"><label>Email</label><input id="rEmail" value="${r.email}" /></div>
+            <div class="form-group"><label>Phone</label><input id="rPhone" value="${r.phone}" /></div>
+            <div class="form-group"><label>Location</label><input id="rLoc" value="${r.location}" /></div>
+            <div class="form-group"><label>LinkedIn</label><input id="rLinked" value="${r.linkedin}" /></div>
+            <div class="form-group"><label>GitHub</label><input id="rGit" value="${r.github}" /></div>
+          </div>
+        </div>
+        <div class="card"><h3>Career objective</h3><div class="form-group"><textarea id="rObj" rows="3">${r.objective}</textarea></div></div>
+        <div class="card">
+          <h3>Education</h3>
+          <div class="form-group"><label>SSLC (Class 10)</label><input id="rSslc" value="${r.sslc}" /></div>
+          <div class="form-group"><label>PUC / Diploma (Class 12)</label><input id="rPuc" value="${r.puc}" /></div>
+          <div class="form-group"><label>Degree (B.E. / B.Tech)</label><input id="rDeg" value="${r.degree}" /></div>
+        </div>
+        <div class="card"><h3>Technical skills</h3><div class="form-group"><input id="rSkills" value="${r.skills}" /></div></div>
+        <div class="card"><h3>Projects (one per line)</h3><div class="form-group"><textarea id="rProj" rows="3">${r.projects}</textarea></div></div>
+        <div class="card"><h3>Internships &amp; Experience (one per line)</h3><div class="form-group"><textarea id="rExp" rows="3">${r.experience}</textarea></div></div>
+      </div>
+      <div class="resume-preview" id="resumePreview"></div>
+    </div>
+  `;
 
-function resetAptitude() {
-  aptAnswers = {};
-  localStorage.removeItem('cc_apt_answers');
-  renderAptitude();
-}
+  const updatePreview = () => {
+    r.name = document.getElementById("rName").value;
+    r.email = document.getElementById("rEmail").value;
+    r.phone = document.getElementById("rPhone").value;
+    r.location = document.getElementById("rLoc").value;
+    r.linkedin = document.getElementById("rLinked").value;
+    r.github = document.getElementById("rGit").value;
+    r.objective = document.getElementById("rObj").value;
+    r.sslc = document.getElementById("rSslc").value;
+    r.puc = document.getElementById("rPuc").value;
+    r.degree = document.getElementById("rDeg").value;
+    r.skills = document.getElementById("rSkills").value;
+    r.projects = document.getElementById("rProj").value;
+    r.experience = document.getElementById("rExp").value;
 
-// ================= RESUME BUILDER =================
-const DEFAULT_RESUME = {
-  name: 'Keerthana K M',
-  usn: '4PS25EC061',
-  email: 'keerthana.ece@example.com',
-  phone: '+91 98765 43210',
-  loc: 'Mandya, Karnataka',
-  obj: 'Electronics & Communication Engineering undergraduate seeking an internship or entry-level opportunity in Embedded Systems, IoT, or Full-Stack Web Development.',
-  edu: 'B.E. in Electronics & Communication Engineering — P.E.S. College of Engineering, Mandya (VTU) | 2025 – 2029',
-  skills: 'C, Python, Embedded C, Verilog, HTML, CSS, JavaScript, React, SQL, Git',
-  proj: 'CareerConnect: Career Guidance & Information Portal — Unified student portal for verified internships, placements, scholarships, GATE prep, aptitude practice, and ATS resume export.',
-  cert: 'NPTEL Digital Signal Processing Certification; Embedded Systems & IoT Workshop'
-};
-
-function initResume() {
-  const saved = JSON.parse(localStorage.getItem('cc_resume') || 'null') || DEFAULT_RESUME;
-  document.getElementById('resName').value = saved.name;
-  document.getElementById('resUsn').value = saved.usn;
-  document.getElementById('resEmail').value = saved.email;
-  document.getElementById('resPhone').value = saved.phone;
-  document.getElementById('resLoc').value = saved.loc;
-  document.getElementById('resObj').value = saved.obj;
-  document.getElementById('resEdu').value = saved.edu;
-  document.getElementById('resSkills').value = saved.skills;
-  document.getElementById('resProj').value = saved.proj;
-  document.getElementById('resCert').value = saved.cert;
-  updateResume();
-}
-
-function updateResume() {
-  const data = {
-    name: document.getElementById('resName').value,
-    usn: document.getElementById('resUsn').value,
-    email: document.getElementById('resEmail').value,
-    phone: document.getElementById('resPhone').value,
-    loc: document.getElementById('resLoc').value,
-    obj: document.getElementById('resObj').value,
-    edu: document.getElementById('resEdu').value,
-    skills: document.getElementById('resSkills').value,
-    proj: document.getElementById('resProj').value,
-    cert: document.getElementById('resCert').value
+    document.getElementById("resumePreview").innerHTML = `
+      <h2>${r.name.toUpperCase()}</h2>
+      <div class="resume-contact">${r.email} · ${r.phone} · ${r.location}<br/>${r.linkedin} · ${r.github}</div>
+      <div class="rp-section"><h4>Career Objective</h4><p>${r.objective}</p></div>
+      <div class="rp-section"><h4>Education</h4><p>${r.deg || r.degree}</p><p>${r.puc}</p><p>${r.sslc}</p></div>
+      <div class="rp-section"><h4>Technical Skills</h4><p>${r.skills}</p></div>
+      <div class="rp-section"><h4>Projects</h4><ul>${r.projects.split("\n").filter(Boolean).map(p => `<li>${p}</li>`).join("")}</ul></div>
+      <div class="rp-section"><h4>Experience &amp; Internships</h4><ul>${r.experience.split("\n").filter(Boolean).map(e => `<li>${e}</li>`).join("")}</ul></div>
+    `;
   };
-  localStorage.setItem('cc_resume', JSON.stringify(data));
-  document.getElementById('prevName').textContent = (data.name || 'STUDENT NAME').toUpperCase();
-  document.getElementById('prevContact').textContent = `USN: ${data.usn} | ${data.loc} | ${data.phone} | ${data.email}`;
-  document.getElementById('prevObj').textContent = data.obj;
-  document.getElementById('prevEdu').textContent = data.edu;
-  document.getElementById('prevSkills').textContent = data.skills;
-  document.getElementById('prevProj').textContent = data.proj;
-  document.getElementById('prevCert').textContent = data.cert;
+  document.querySelectorAll(".resume-form-col input, .resume-form-col textarea").forEach(el => el.addEventListener("input", updatePreview));
+  document.getElementById("saveResumeBtn").addEventListener("click", () => { saveState(); showToast("Resume saved!"); });
+  updatePreview();
 }
 
-// ================= DASHBOARD & LOGIN =================
-function renderDashboard() {
-  document.getElementById('dashName').textContent = student ? `${student.name} — Dashboard` : 'Student Dashboard';
-  document.getElementById('dashSubtitle').textContent = student
-    ? `USN: ${student.usn} • Branch: ${student.branch} • ${student.sem} • ${student.college}`
-    : 'Save your profile to track bookmarks, applications & aptitude score';
-
-  const catalog = [
-    ...INTERNSHIPS.map((i) => ({ id: i.id, title: i.title, org: i.company, type: 'Internship', deadline: i.deadline })),
-    ...PLACEMENTS.map((p) => ({ id: p.id, title: p.role, org: p.company, type: 'Placement', deadline: p.deadline })),
-    ...SCHOLARSHIPS.map((s) => ({ id: s.id, title: s.title, org: s.provider, type: 'Scholarship', deadline: s.deadline }))
-  ];
-  const savedItems = catalog.filter((c) => bookmarks.includes(c.id));
-  const appliedItems = catalog.filter((c) => applied.includes(c.id));
-  const correct = APTITUDE_QUESTIONS.filter((q) => aptAnswers[q.id] === q.ans).length;
-
-  document.getElementById('kpiBookmarks').textContent = savedItems.length;
-  document.getElementById('kpiApplied').textContent = appliedItems.length;
-  document.getElementById('kpiScore').textContent = `${correct} / ${APTITUDE_QUESTIONS.length}`;
-
-  document.getElementById('savedList').innerHTML = savedItems.length
-    ? savedItems.map((x) => `<div class="list-item"><span class="badge indigo">${x.type}</span><div style="font-weight:700;margin-top:4px;">${x.title}</div><div class="muted">${x.org} • ${x.deadline}</div></div>`).join('')
-    : '<p class="muted">No saved bookmarks yet.</p>';
-
-  document.getElementById('appliedList').innerHTML = appliedItems.length
-    ? appliedItems.map((x) => `<div class="list-item"><span class="badge green">${x.type} • Applied</span><div style="font-weight:700;margin-top:4px;">${x.title}</div><div class="muted">${x.org} • ${x.deadline}</div></div>`).join('')
-    : '<p class="muted">No applications tracked yet.</p>';
+function renderApplications() {
+  const apps = state.applications;
+  const inProg = apps.filter(a => a.status === "In Progress").length;
+  const short = apps.filter(a => a.status === "Shortlisted").length;
+  const plan = apps.filter(a => a.status === "Planning").length;
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="section-head">
+      <div><div class="eyebrow">MY APPLICATIONS</div><h1 class="page-title">Track every application in one place</h1></div>
+      <button class="btn btn-primary btn-sm" onclick="state.applications.push({id:Date.now(),title:'Software Engineer Intern',company:'Sample Corp',status:'Planning',date:new Date().toLocaleDateString()});saveState();renderApplications()">+ Add application</button>
+    </div>
+    <div class="grid-3" style="margin-bottom:22px">
+      <div class="card"><div class="card-sub">IN PROGRESS</div><strong style="font-size:26px">${inProg}</strong></div>
+      <div class="card"><div class="card-sub">SHORTLISTED</div><strong style="font-size:26px">${short}</strong></div>
+      <div class="card"><div class="card-sub">PLANNING</div><strong style="font-size:26px">${plan}</strong></div>
+    </div>
+    ${apps.length === 0 ? `
+      <div class="empty-state"><h3>No applications tracked yet</h3><p>Use Track on any internship or placement, or add an application manually.</p></div>
+    ` : `
+      <table class="data-table">
+        <thead><tr><th>Role</th><th>Company</th><th>Status</th><th>Added</th><th></th></tr></thead>
+        <tbody>${apps.map((a,i) => `<tr><td><strong>${a.title}</strong></td><td>${a.company}</td><td><span class="tag tag-purple">${a.status}</span></td><td>${a.date}</td><td><button class="btn-link" onclick="state.applications.splice(${i},1);saveState();renderApplications()">Remove</button></td></tr>`).join("")}</tbody>
+      </table>
+    `}
+  `;
 }
 
-function loadLoginForm() {
-  if (student) {
-    document.getElementById('loginName').value = student.name;
-    document.getElementById('loginUsn').value = student.usn;
-    document.getElementById('loginBranch').value = student.branch;
-    document.getElementById('loginSem').value = student.sem;
-    document.getElementById('loginCollege').value = student.college;
-    document.getElementById('logoutBtn').style.display = 'block';
+function renderBookmarks() {
+  const allItems = [...INTERNSHIPS, ...PLACEMENTS, ...SCHOLARSHIPS, ...COURSES];
+  const saved = allItems.filter(x => state.bookmarks.includes(x.id));
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="section-head">
+      <div><div class="eyebrow">MY BOOKMARKS</div><h1 class="page-title">Everything you saved</h1></div>
+      <span class="tag tag-purple">${saved.length} saved</span>
+    </div>
+    ${saved.length === 0 ? `
+      <div class="empty-state"><h3>Nothing saved yet</h3><p>Use the bookmark icon on any opportunity, scholarship or course to keep it here.</p><br/><button class="btn btn-primary btn-sm" data-route="internships">Browse internships</button></div>
+    ` : `
+      <div class="grid-3">${saved.map(item => `
+        <div class="card">
+          <div class="card-title">${item.role || item.title}</div>
+          <div class="card-sub">${item.company || item.provider}</div>
+          <button class="btn btn-outline btn-sm" data-bookmark="${item.id}" onclick="setTimeout(renderBookmarks,50)">Remove bookmark</button>
+        </div>
+      `).join("")}</div>
+    `}
+  `;
+}
+
+function renderNotifications() {
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="eyebrow">NOTIFICATIONS</div>
+    <h1 class="page-title">Your alerts and reminders</h1>
+    <div class="card" style="margin-bottom:20px">
+      <h3>Notification preferences</h3>
+      <div class="tags">${["Internship","Placement","Job","Scholarship","Course","Aptitude","GATE","Resume Match","Deadline","Announcement"].map(t => `<span class="badge-soft" style="cursor:pointer">${t}</span>`).join("")}</div>
+    </div>
+    <div class="empty-state"><h3>No notifications here</h3><p>New opportunities matching your department will appear here, along with deadline reminders.</p></div>
+  `;
+}
+
+function renderProfile() {
+  const u = state.user || { name: "Student", email: "", branch: "ECE", year: "2029" };
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="eyebrow">STUDENT PROFILE</div>
+    <h1 class="page-title">Your academic details</h1>
+    <div class="card" style="margin-bottom:18px">
+      <h3>Basic details</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Full name</label><input value="${u.name}" /></div>
+        <div class="form-group"><label>Email</label><input value="${u.email}" disabled /></div>
+        <div class="form-group"><label>Branch</label><input value="${u.branch || 'ECE'}" /></div>
+        <div class="form-group"><label>Graduation year</label><input value="${u.year || '2029'}" /></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Career preferences</h3>
+      <div class="form-group"><label>Career interests</label><input placeholder="Software development, VLSI design" /></div>
+      <div class="form-group"><label>Technical skills</label><input value="${state.resume.skills}" /></div>
+      <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="showToast('Profile updated!')">Save profile</button>
+    </div>
+  `;
+}
+
+function renderAdmin() {
+  const tabs = ["analytics", "companies", "opportunities", "scholarships"];
+  let body = "";
+  if (state.adminTab === "analytics") {
+    body = `
+      <div class="grid-4">
+        <div class="card"><div class="card-sub">REGISTERED STUDENTS</div><strong style="font-size:24px">1</strong></div>
+        <div class="card"><div class="card-sub">COMPANIES</div><strong style="font-size:24px">67</strong></div>
+        <div class="card"><div class="card-sub">OPPORTUNITIES</div><strong style="font-size:24px">52</strong></div>
+        <div class="card"><div class="card-sub">SCHOLARSHIPS</div><strong style="font-size:24px">29</strong></div>
+        <div class="card"><div class="card-sub">APTITUDE ATTEMPTS</div><strong style="font-size:24px">0</strong></div>
+        <div class="card"><div class="card-sub">GATE ATTEMPTS</div><strong style="font-size:24px">0</strong></div>
+        <div class="card"><div class="card-sub">TRACKED APPLICATIONS</div><strong style="font-size:24px">${state.applications.length}</strong></div>
+        <div class="card"><div class="card-sub">SAVED BOOKMARKS</div><strong style="font-size:24px">${state.bookmarks.length}</strong></div>
+      </div>
+    `;
+  } else if (state.adminTab === "companies") {
+    body = `<table class="data-table"><thead><tr><th>Company</th><th>Industry</th><th>HQ</th><th>Active</th></tr></thead><tbody>${COMPANIES.map(c => `<tr><td><strong>${c.name}</strong></td><td>${c.industry}</td><td>${c.hq}</td><td>Yes</td></tr>`).join("")}</tbody></table>`;
+  } else if (state.adminTab === "opportunities") {
+    body = `<table class="data-table"><thead><tr><th>Role</th><th>Organisation</th><th>Deadline</th><th>Active</th></tr></thead><tbody>${[...INTERNSHIPS,...PLACEMENTS].map(o => `<tr><td><strong>${o.role}</strong></td><td>${o.company}</td><td>${o.deadline}</td><td>Yes</td></tr>`).join("")}</tbody></table>`;
   } else {
-    document.getElementById('logoutBtn').style.display = 'none';
+    body = `<table class="data-table"><thead><tr><th>Scholarship</th><th>Type</th><th>Deadline</th><th>Active</th></tr></thead><tbody>${SCHOLARSHIPS.map(s => `<tr><td><strong>${s.title}</strong></td><td>${s.type}</td><td>${s.deadline}</td><td>${s.active?'Yes':'No'}</td></tr>`).join("")}</tbody></table>`;
   }
+  document.getElementById("workspaceContent").innerHTML = `
+    <div class="admin-header">
+      <div class="admin-header-top">
+        <div><div style="font-size:11px;opacity:0.7;letter-spacing:0.08em">ADMIN CONSOLE</div><h1 style="font-size:24px">CareerConnect operations</h1></div>
+        <button class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2)" data-route="home">← Student view</button>
+      </div>
+      <div class="admin-tabs">
+        ${tabs.map(t => `<button class="admin-tab ${state.adminTab===t?'active':''}" onclick="state.adminTab='${t}';renderAdmin()">${t[0].toUpperCase()+t.slice(1)}</button>`).join("")}
+      </div>
+    </div>
+    ${body}
+  `;
 }
 
-function saveStudentProfile(e) {
-  e.preventDefault();
-  student = {
-    name: document.getElementById('loginName').value.trim(),
-    usn: document.getElementById('loginUsn').value.trim().toUpperCase(),
-    branch: document.getElementById('loginBranch').value,
-    sem: document.getElementById('loginSem').value.trim(),
-    college: document.getElementById('loginCollege').value.trim()
-  };
-  localStorage.setItem('cc_student', JSON.stringify(student));
-  showPage('dashboard');
+// =========================================================
+// INIT
+// =========================================================
+initAuth();
+if (state.user) {
+  enterApp("home");
 }
-
-function logoutStudent() {
-  student = null;
-  localStorage.removeItem('cc_student');
-  loadLoginForm();
-  renderDashboard();
-}
-
-// ================= INIT =================
-renderHeroClosing();
-renderCompanies();
-renderInternships();
-renderPlacements();
-renderScholarships();
-renderCourses();
-renderGate();
-renderAptitude();
-initResume();
-renderDashboard();
