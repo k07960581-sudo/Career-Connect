@@ -1,6 +1,3 @@
-// =========================================================
-// CRISP OUTLINE SVG ICONS (ZERO EMOJIS)
-// =========================================================
 const ICONS = {
   dashboard: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>`,
   building: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>`,
@@ -29,9 +26,6 @@ const ICONS = {
   arrow: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>`
 };
 
-// =========================================================
-// DATA
-// =========================================================
 const COMPANIES = [
   { name: "ABB India", init: "AI", industry: "Electrical", hq: "Bengaluru, India", depts: ["EEE", "Mechanical"] },
   { name: "AMD", init: "A", industry: "VLSI & Semiconductor", hq: "Santa Clara, USA", depts: ["ECE", "CSE"] },
@@ -165,11 +159,9 @@ const FAQS = [
   ]}
 ];
 
-// =========================================================
-// STATE
-// =========================================================
 const state = {
   user: JSON.parse(localStorage.getItem("cc_user") || "null"),
+  profile: JSON.parse(localStorage.getItem("cc_profile") || "{}"),
   bookmarks: JSON.parse(localStorage.getItem("cc_bookmarks") || "[]"),
   applications: JSON.parse(localStorage.getItem("cc_applications") || "[]"),
   completedTopics: JSON.parse(localStorage.getItem("cc_gate_topics") || "[]"),
@@ -186,6 +178,7 @@ const state = {
 const WORKSPACE_ROUTES = ["gate", "aptitude", "resume", "applications", "bookmarks", "notifications", "profile", "admin"];
 
 function saveState() {
+  localStorage.setItem("cc_profile", JSON.stringify(state.profile));
   localStorage.setItem("cc_bookmarks", JSON.stringify(state.bookmarks));
   localStorage.setItem("cc_applications", JSON.stringify(state.applications));
   localStorage.setItem("cc_gate_topics", JSON.stringify(state.completedTopics));
@@ -202,9 +195,6 @@ function showToast(msg) {
   window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
 }
 
-// =========================================================
-// SIDEBAR & AUTH INIT
-// =========================================================
 function buildSidebar() {
   document.getElementById("topBellBtn").innerHTML = ICONS.bell;
   document.getElementById("logoutBtnSide").innerHTML = ICONS.logout;
@@ -244,8 +234,7 @@ function initAuth() {
     const branch = document.getElementById("signupBranch").value;
     const year = document.getElementById("signupYear").value;
     state.user = { name, email, branch, year, isAdmin: false };
-    state.resume.name = name;
-    state.resume.email = email;
+    state.profile = { ...state.profile, name, email, branch, year };
     localStorage.setItem("cc_user", JSON.stringify(state.user));
     saveState();
     enterApp("home");
@@ -256,7 +245,7 @@ function initAuth() {
     e.preventDefault();
     const email = document.getElementById("signinEmail").value.trim();
     const name = email.split("@")[0];
-    state.user = { name, email, branch: "ECE", year: "2029", isAdmin: email === "admin@careerconnect.in" };
+    state.user = { name, email, branch: state.profile.branch || "ECE", year: state.profile.year || "2029", isAdmin: email === "admin@careerconnect.in" };
     localStorage.setItem("cc_user", JSON.stringify(state.user));
     enterApp("home");
     showToast(`Welcome back, ${name}`);
@@ -266,7 +255,7 @@ function initAuth() {
     const email = prompt("Enter your Google email (demo mode):", "student@gmail.com");
     if (!email) return;
     const name = email.split("@")[0];
-    state.user = { name, email, branch: "ECE", year: "2029", isAdmin: email === "admin@careerconnect.in" };
+    state.user = { name, email, branch: state.profile.branch || "ECE", year: state.profile.year || "2029", isAdmin: email === "admin@careerconnect.in" };
     localStorage.setItem("cc_user", JSON.stringify(state.user));
     enterApp("home");
     showToast(`Signed in with Google as ${name}`);
@@ -296,9 +285,6 @@ function enterApp(initialRoute = "home") {
   navigate(initialRoute);
 }
 
-// =========================================================
-// ROUTING
-// =========================================================
 function navigate(route) {
   clearInterval(state.quizTimer);
   const r = route.replace("#", "") || "home";
@@ -355,9 +341,6 @@ document.addEventListener("click", e => {
   }
 });
 
-// =========================================================
-// PUBLIC PAGES
-// =========================================================
 function renderHome() {
   document.getElementById("publicMain").innerHTML = `
     <div class="hero-wrap">
@@ -504,7 +487,7 @@ function renderHome() {
           <p class="page-subtitle">Create and edit your resume directly inside CareerConnect, discover internships, scholarships and openings, bookmark what matters and track every application in one place.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <button class="btn btn-primary" data-route="resume">Open Resume Builder</button>
-            <button class="btn btn-outline" data-route="profile">Student Profile</button>
+            <button class="btn btn-outline" data-route="profile">Create Student Profile</button>
           </div>
         </div>
         <div class="grid-2">
@@ -765,9 +748,6 @@ function renderContact() {
   `;
 }
 
-// =========================================================
-// GATE PREPARATION
-// =========================================================
 function renderGate() {
   const container = document.getElementById("workspaceContent");
   if (state.activeBranch) {
@@ -787,13 +767,8 @@ function renderGate() {
           return `
             <div class="card">
               <div class="card-head">
-                <div>
-                  <div class="eyebrow">${sub.name}</div>
-                  <h3 style="font-size:18px">${sub.topic}</h3>
-                </div>
-                <button class="btn ${done ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleGateTopic('${tid}')">
-                  ${done ? 'Completed' : 'Mark complete'}
-                </button>
+                <div><div class="eyebrow">${sub.name}</div><h3 style="font-size:18px">${sub.topic}</h3></div>
+                <button class="btn ${done ? 'btn-outline' : 'btn-primary'} btn-sm" onclick="toggleGateTopic('${tid}')">${done ? 'Completed' : 'Mark complete'}</button>
               </div>
               <div class="concept-box"><strong>Concept:</strong> ${sub.concept}</div>
               <div class="formula-box"><strong>Key Formula:</strong><br/>${sub.formula.replace(/\n/g, "<br/>")}</div>
@@ -803,9 +778,7 @@ function renderGate() {
                 <strong style="font-size:14px">Practice Question:</strong>
                 <p style="margin:6px 0 10px;font-size:14px">${sub.q}</p>
                 <div class="grid-2" style="gap:8px">
-                  ${sub.opts.map((opt, oi) => `
-                    <button class="quiz-option" onclick="checkGateQ('${b.code}', ${si}, ${oi}, this)">${String.fromCharCode(65+oi)}. ${opt}</button>
-                  `).join("")}
+                  ${sub.opts.map((opt, oi) => `<button class="quiz-option" onclick="checkGateQ('${b.code}', ${si}, ${oi}, this)">${String.fromCharCode(65+oi)}. ${opt}</button>`).join("")}
                 </div>
                 <div id="gate-exp-${b.code}-${si}" class="card-sub" style="margin-top:8px"></div>
               </div>
@@ -818,9 +791,7 @@ function renderGate() {
   }
 
   const testsTaken = state.gateAttempts.length;
-  const avgAcc = testsTaken
-    ? Math.round(state.gateAttempts.reduce((sum, a) => sum + a.acc, 0) / testsTaken)
-    : 0;
+  const avgAcc = testsTaken ? Math.round(state.gateAttempts.reduce((sum, a) => sum + a.acc, 0) / testsTaken) : 0;
 
   container.innerHTML = `
     <div class="eyebrow">ENGINEERING LEARNING &amp; GATE PREPARATION</div>
@@ -832,7 +803,6 @@ function renderGate() {
       <div class="card kpi-card"><div class="kpi-top">${ICONS.trophy}</div><div class="kpi-val">${testsTaken}</div><strong>Tests taken</strong><span class="card-sub">topic quizzes and mocks</span></div>
       <div class="card kpi-card"><div class="kpi-top">${ICONS.target}</div><div class="kpi-val">${avgAcc}%</div><strong>Average accuracy</strong><span class="card-sub">across GATE practice</span></div>
     </div>
-
     <div class="card" style="margin-bottom:24px">
       <h3>Continue where you left off</h3>
       <div class="grid-3">
@@ -841,7 +811,6 @@ function renderGate() {
         <div class="card-hover" style="border:1px solid var(--border);border-radius:10px;padding:12px" onclick="state.activeBranch='CSE';renderGate()"><div class="eyebrow">ALGORITHMS</div><strong>Asymptotic Complexity &amp; Sorting</strong><div class="card-sub">Click to open notes &amp; test</div></div>
       </div>
     </div>
-
     <h2 style="font-size:20px;margin-bottom:12px">Choose your branch</h2>
     <div class="grid-3" style="margin-bottom:24px">
       ${GATE_BRANCHES.map(b => `
@@ -871,8 +840,7 @@ function checkGateQ(code, si, oi, btn) {
   const b = GATE_BRANCHES.find(x => x.code === code);
   const sub = b.subjects[si];
   const isRight = oi === sub.ans;
-  const expEl = document.getElementById(`gate-exp-${code}-${si}`);
-  expEl.innerHTML = isRight
+  document.getElementById(`gate-exp-${code}-${si}`).innerHTML = isRight
     ? `<strong style="color:var(--green)">Correct!</strong> ${sub.exp}`
     : `<strong style="color:#b91c1c">Incorrect.</strong> ${sub.exp}`;
   btn.classList.add("selected");
@@ -880,13 +848,9 @@ function checkGateQ(code, si, oi, btn) {
   saveState();
 }
 
-// =========================================================
-// APTITUDE PREPARATION
-// =========================================================
 function renderAptitude() {
   const container = document.getElementById("workspaceContent");
   if (state.activeQuiz) { renderQuizRunner(); return; }
-
   const taken = state.aptAttempts.length;
   const avg = taken ? Math.round(state.aptAttempts.reduce((s, a) => s + a.pct, 0) / taken) : 0;
   const best = taken ? `${Math.max(...state.aptAttempts.map(a => a.pct))}%` : "—";
@@ -927,10 +891,7 @@ function renderAptitude() {
 
 function startAptQuiz(testId) {
   const test = APTITUDE_TESTS.find(t => t.id === testId);
-  state.activeQuiz = {
-    test, current: 0, answers: new Array(test.questions.length).fill(null),
-    timeLeft: test.timeMin * 60, submitted: false
-  };
+  state.activeQuiz = { test, current: 0, answers: new Array(test.questions.length).fill(null), timeLeft: test.timeMin * 60, submitted: false };
   clearInterval(state.quizTimer);
   state.quizTimer = setInterval(() => {
     if (!state.activeQuiz || state.activeQuiz.submitted) { clearInterval(state.quizTimer); return; }
@@ -986,10 +947,7 @@ function renderQuizRunner() {
 
   document.getElementById("workspaceContent").innerHTML = `
     <div class="section-head">
-      <div>
-        <div class="eyebrow">${qz.test.cat}</div>
-        <h1 class="page-title" style="font-size:24px">${qz.test.title}</h1>
-      </div>
+      <div><div class="eyebrow">${qz.test.cat}</div><h1 class="page-title" style="font-size:24px">${qz.test.title}</h1></div>
       <div style="display:flex;gap:10px;align-items:center">
         <span class="timer-pill" id="quizTimer">${m}:${s}</span>
         <button class="btn btn-outline btn-sm" onclick="clearInterval(state.quizTimer);state.activeQuiz=null;renderAptitude()">Exit</button>
@@ -1000,11 +958,7 @@ function renderQuizRunner() {
         <div class="card-sub">Question ${qz.current + 1} of ${qz.test.questions.length}</div>
         <h3 style="font-size:17px">${q.q}</h3>
         <div style="display:flex;flex-direction:column;gap:10px">
-          ${q.opts.map((opt, oi) => `
-            <button class="quiz-option ${qz.answers[qz.current] === oi ? 'selected' : ''}" onclick="state.activeQuiz.answers[${qz.current}]=${oi};renderQuizRunner()">
-              <strong>${String.fromCharCode(65+oi)}.</strong> ${opt}
-            </button>
-          `).join("")}
+          ${q.opts.map((opt, oi) => `<button class="quiz-option ${qz.answers[qz.current] === oi ? 'selected' : ''}" onclick="state.activeQuiz.answers[${qz.current}]=${oi};renderQuizRunner()"><strong>${String.fromCharCode(65+oi)}.</strong> ${opt}</button>`).join("")}
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:10px">
           <button class="btn btn-outline btn-sm" ${qz.current === 0 ? 'disabled' : ''} onclick="state.activeQuiz.current--;renderQuizRunner()">← Previous</button>
@@ -1016,9 +970,7 @@ function renderQuizRunner() {
       <div class="card">
         <h3>Question Palette</h3>
         <div class="quiz-palette">
-          ${qz.test.questions.map((_, i) => `
-            <button class="palette-btn ${i === qz.current ? 'current' : (qz.answers[i] !== null ? 'answered' : '')}" onclick="state.activeQuiz.current=${i};renderQuizRunner()">${i+1}</button>
-          `).join("")}
+          ${qz.test.questions.map((_, i) => `<button class="palette-btn ${i === qz.current ? 'current' : (qz.answers[i] !== null ? 'answered' : '')}" onclick="state.activeQuiz.current=${i};renderQuizRunner()">${i+1}</button>`).join("")}
         </div>
         <button class="btn btn-primary btn-block btn-sm" onclick="submitAptQuiz()" style="margin-top:8px">Finish &amp; Submit</button>
       </div>
@@ -1037,57 +989,26 @@ function submitAptQuiz() {
   renderQuizRunner();
 }
 
-// =========================================================
-// NEAT RESUME BUILDER (BASE44 STYLE, NO RESUME ANALYSIS)
-// =========================================================
 function ensureResumeShape(r) {
-  r.name = r.name ?? "Keerthana KM";
-  r.email = r.email ?? "k07960581@gmail.com";
-  r.phone = r.phone ?? "+916361961850";
-  r.location = r.location ?? "Mandya";
-  r.linkedin = r.linkedin ?? "https://www.linkedin.com/in/keerthana-k-m";
-  r.github = r.github ?? "https://github.com/k07960581-sudo";
-  r.objective = r.objective ?? "Motivated Electronics and Communication Engineering student with an interest in technology, innovation, and problem-solving. Eager to strengthen technical skills, gain practical experience, and contribute to real-world projects through continuous learning, teamwork, and innovation.";
+  r.name = r.name ?? "";
+  r.email = r.email ?? "";
+  r.phone = r.phone ?? "";
+  r.location = r.location ?? "";
+  r.linkedin = r.linkedin ?? "";
+  r.github = r.github ?? "";
+  r.objective = r.objective ?? "";
   r.template = r.template || "ats";
-
   if (!r.edu || typeof r.edu !== "object") {
-    r.edu = {
-      sslcSchool: "Adarsha Vidyalaya R.M.S.A Gundlupet",
-      sslcBoard: "KSEAB",
-      sslcYear: "2023",
-      sslcScore: "86",
-      pucCollege: "B.G.S Girls PU College",
-      pucStream: "PCMB",
-      pucBoard: "KSEAB",
-      pucYear: "2025",
-      pucScore: "90",
-      degName: "B.E",
-      degCollege: "P.E.S College of Engineering, Mandya",
-      degBranch: "EC",
-      degStart: "2025",
-      degEnd: "2029",
-      degScore: "7.2"
-    };
+    r.edu = { sslcSchool: "", sslcBoard: "", sslcYear: "", sslcScore: "", pucCollege: "", pucStream: "", pucBoard: "", pucYear: "", pucScore: "", degName: "", degCollege: "", degBranch: "", degStart: "", degEnd: "", degScore: "" };
   }
-  if (!Array.isArray(r.skillList)) {
-    r.skillList = ["C Programming", "Python", "HTML", "CSS", "JavaScript", "PostgreSQL", "Arduino", "ESP32"];
-  }
-  if (!Array.isArray(r.projectList)) {
-    r.projectList = [
-      { title: "Agrotech", desc: "Developing a smart agriculture solution that integrates sensor-based data collection with digital monitoring.\nWorking on AI-driven recommendations and smart alerts to support agricultural decision-making." },
-      { title: "CareerConnect", desc: "Built a student career portal featuring internships, placements, scholarships, GATE prep, and a structured Resume Builder." }
-    ];
-  }
-  if (!Array.isArray(r.internshipList)) {
-    r.internshipList = [
-      { title: "Technical Intern – Sunex Technologies", desc: "Gained hands-on exposure to Linux environments using WSL.\nWorked with Docker and containerized services.\nExplored PostgreSQL, pgvector and Redis." }
-    ];
-  }
+  if (!Array.isArray(r.skillList)) r.skillList = [];
+  if (!Array.isArray(r.projectList)) r.projectList = [];
+  if (!Array.isArray(r.internshipList)) r.internshipList = [];
   if (!Array.isArray(r.workList)) r.workList = [];
   if (!Array.isArray(r.certList)) r.certList = [];
   if (!Array.isArray(r.hackList)) r.hackList = [];
   if (!Array.isArray(r.activityList)) r.activityList = [];
-  if (!Array.isArray(r.langList)) r.langList = ["English", "Kannada", "Hindi"];
+  if (!Array.isArray(r.langList)) r.langList = [];
   r.additional = r.additional ?? "";
 }
 
@@ -1102,10 +1023,7 @@ function renderResume() {
   const entryCardHtml = (key, titleLabel, titlePh, descPh, addLabel, heading, sub) => `
     <div class="card">
       <div class="rb-card-head">
-        <div>
-          <h3>${heading}</h3>
-          <p class="card-sub">${sub}</p>
-        </div>
+        <div><h3>${heading}</h3><p class="card-sub">${sub}</p></div>
         <button type="button" class="btn btn-outline btn-sm" onclick="addResumeEntry('${key}')">+ ${addLabel}</button>
       </div>
       <div id="list-${key}" style="display:flex;flex-direction:column;gap:12px">
@@ -1115,14 +1033,8 @@ function renderResume() {
               <span>${titleLabel} ${i + 1}</span>
               <button type="button" class="rb-del-btn" title="Remove" onclick="removeResumeEntry('${key}', ${i})">${ICONS.trash}</button>
             </div>
-            <div class="form-group">
-              <label>${titleLabel}</label>
-              <input type="text" value="${escapeAttr(item.title)}" placeholder="${titlePh}" oninput="updateResumeEntry('${key}', ${i}, 'title', this.value)" />
-            </div>
-            <div class="form-group">
-              <label>Description — write it in your own words, one point per line</label>
-              <textarea rows="3" placeholder="${descPh}" oninput="updateResumeEntry('${key}', ${i}, 'desc', this.value)">${escapeAttr(item.desc)}</textarea>
-            </div>
+            <div class="form-group"><label>${titleLabel}</label><input type="text" value="${escapeAttr(item.title)}" placeholder="${titlePh}" oninput="updateResumeEntry('${key}', ${i}, 'title', this.value)" /></div>
+            <div class="form-group"><label>Description — write it in your own words, one point per line</label><textarea rows="3" placeholder="${descPh}" oninput="updateResumeEntry('${key}', ${i}, 'desc', this.value)">${escapeAttr(item.desc)}</textarea></div>
           </div>
         `).join("")}
       </div>
@@ -1131,11 +1043,9 @@ function renderResume() {
 
   document.getElementById("workspaceContent").innerHTML = `
     <div class="section-head no-print">
-      <div>
-        <div class="eyebrow">RESUME BUILDER</div>
-        <h1 class="page-title" style="font-size:26px">Build your resume inside CareerConnect</h1>
-      </div>
+      <div><div class="eyebrow">RESUME BUILDER</div><h1 class="page-title" style="font-size:26px">Build your resume inside CareerConnect</h1></div>
       <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn btn-outline btn-sm" id="clearResumeBtn">Clear all</button>
         <button class="btn btn-outline btn-sm" onclick="window.print()">Download PDF</button>
         <button class="btn btn-primary btn-sm" id="saveResumeBtn">Save resume</button>
       </div>
@@ -1146,106 +1056,84 @@ function renderResume() {
         <div class="card">
           <h3>Personal information</h3>
           <div class="form-row">
-            <div class="form-group"><label>Full name</label><input id="rName" value="${escapeAttr(r.name)}" /></div>
-            <div class="form-group"><label>Email</label><input id="rEmail" value="${escapeAttr(r.email)}" /></div>
-            <div class="form-group"><label>Phone</label><input id="rPhone" value="${escapeAttr(r.phone)}" /></div>
-            <div class="form-group"><label>Location</label><input id="rLoc" value="${escapeAttr(r.location)}" /></div>
-            <div class="form-group"><label>LinkedIn</label><input id="rLinked" value="${escapeAttr(r.linkedin)}" /></div>
-            <div class="form-group"><label>GitHub</label><input id="rGit" value="${escapeAttr(r.github)}" /></div>
+            <div class="form-group"><label>Full name</label><input id="rName" placeholder="Your full name" value="${escapeAttr(r.name)}" /></div>
+            <div class="form-group"><label>Email</label><input id="rEmail" placeholder="you@email.com" value="${escapeAttr(r.email)}" /></div>
+            <div class="form-group"><label>Phone</label><input id="rPhone" placeholder="+91 ..." value="${escapeAttr(r.phone)}" /></div>
+            <div class="form-group"><label>Location</label><input id="rLoc" placeholder="City, State" value="${escapeAttr(r.location)}" /></div>
+            <div class="form-group"><label>LinkedIn</label><input id="rLinked" placeholder="https://linkedin.com/in/..." value="${escapeAttr(r.linkedin)}" /></div>
+            <div class="form-group"><label>GitHub</label><input id="rGit" placeholder="https://github.com/..." value="${escapeAttr(r.github)}" /></div>
           </div>
         </div>
-
         <div class="card">
           <h3>Career objective</h3>
           <div class="form-group"><textarea id="rObj" rows="3" placeholder="Brief summary about your goals and strengths...">${escapeAttr(r.objective)}</textarea></div>
         </div>
-
         <div class="card">
-          <div>
-            <h3>Education</h3>
-            <p class="card-sub">Fill SSLC, PUC or Diploma, and your degree. Leave any part blank if it does not apply.</p>
-          </div>
+          <div><h3>Education</h3><p class="card-sub">Fill SSLC, PUC or Diploma, and your degree. Leave any part blank if it does not apply.</p></div>
           <div class="rb-edu-box">
             <div class="rb-edu-label">SSLC (Class 10)</div>
             <div class="form-row">
-              <div class="form-group"><label>School name</label><input id="eSslcSchool" value="${escapeAttr(r.edu.sslcSchool)}" /></div>
-              <div class="form-group"><label>Board</label><input id="eSslcBoard" value="${escapeAttr(r.edu.sslcBoard)}" /></div>
-              <div class="form-group"><label>Year of passing</label><input id="eSslcYear" value="${escapeAttr(r.edu.sslcYear)}" /></div>
-              <div class="form-group"><label>Percentage / CGPA</label><input id="eSslcScore" value="${escapeAttr(r.edu.sslcScore)}" /></div>
+              <div class="form-group"><label>School name</label><input id="eSslcSchool" placeholder="School name" value="${escapeAttr(r.edu.sslcSchool)}" /></div>
+              <div class="form-group"><label>Board</label><input id="eSslcBoard" placeholder="e.g. KSEAB / CBSE" value="${escapeAttr(r.edu.sslcBoard)}" /></div>
+              <div class="form-group"><label>Year of passing</label><input id="eSslcYear" placeholder="e.g. 2023" value="${escapeAttr(r.edu.sslcYear)}" /></div>
+              <div class="form-group"><label>Percentage / CGPA</label><input id="eSslcScore" placeholder="e.g. 86%" value="${escapeAttr(r.edu.sslcScore)}" /></div>
             </div>
           </div>
           <div class="rb-edu-box">
             <div class="rb-edu-label">PUC / Diploma (Class 12)</div>
             <div class="form-row">
-              <div class="form-group"><label>College / institution</label><input id="ePucCollege" value="${escapeAttr(r.edu.pucCollege)}" /></div>
-              <div class="form-group"><label>Stream / branch</label><input id="ePucStream" value="${escapeAttr(r.edu.pucStream)}" /></div>
-              <div class="form-group"><label>Board</label><input id="ePucBoard" value="${escapeAttr(r.edu.pucBoard)}" /></div>
-              <div class="form-group"><label>Year of passing</label><input id="ePucYear" value="${escapeAttr(r.edu.pucYear)}" /></div>
-              <div class="form-group"><label>Percentage / CGPA</label><input id="ePucScore" value="${escapeAttr(r.edu.pucScore)}" /></div>
+              <div class="form-group"><label>College / institution</label><input id="ePucCollege" placeholder="College name" value="${escapeAttr(r.edu.pucCollege)}" /></div>
+              <div class="form-group"><label>Stream / branch</label><input id="ePucStream" placeholder="e.g. PCMB / PCMC" value="${escapeAttr(r.edu.pucStream)}" /></div>
+              <div class="form-group"><label>Board</label><input id="ePucBoard" placeholder="e.g. KSEAB / CBSE" value="${escapeAttr(r.edu.pucBoard)}" /></div>
+              <div class="form-group"><label>Year of passing</label><input id="ePucYear" placeholder="e.g. 2025" value="${escapeAttr(r.edu.pucYear)}" /></div>
+              <div class="form-group"><label>Percentage / CGPA</label><input id="ePucScore" placeholder="e.g. 90%" value="${escapeAttr(r.edu.pucScore)}" /></div>
             </div>
           </div>
           <div class="rb-edu-box">
             <div class="rb-edu-label">Degree (B.E. / B.Tech)</div>
             <div class="form-row">
-              <div class="form-group"><label>Degree</label><input id="eDegName" value="${escapeAttr(r.edu.degName)}" /></div>
-              <div class="form-group"><label>College name</label><input id="eDegCollege" value="${escapeAttr(r.edu.degCollege)}" /></div>
-              <div class="form-group"><label>Branch / specialisation</label><input id="eDegBranch" value="${escapeAttr(r.edu.degBranch)}" /></div>
-              <div class="form-group"><label>Start year</label><input id="eDegStart" value="${escapeAttr(r.edu.degStart)}" /></div>
-              <div class="form-group"><label>End year</label><input id="eDegEnd" value="${escapeAttr(r.edu.degEnd)}" /></div>
-              <div class="form-group"><label>CGPA / percentage</label><input id="eDegScore" value="${escapeAttr(r.edu.degScore)}" /></div>
+              <div class="form-group"><label>Degree</label><input id="eDegName" placeholder="e.g. B.E." value="${escapeAttr(r.edu.degName)}" /></div>
+              <div class="form-group"><label>College name</label><input id="eDegCollege" placeholder="College name" value="${escapeAttr(r.edu.degCollege)}" /></div>
+              <div class="form-group"><label>Branch / specialisation</label><input id="eDegBranch" placeholder="e.g. ECE / CSE" value="${escapeAttr(r.edu.degBranch)}" /></div>
+              <div class="form-group"><label>Start year</label><input id="eDegStart" placeholder="e.g. 2025" value="${escapeAttr(r.edu.degStart)}" /></div>
+              <div class="form-group"><label>End year</label><input id="eDegEnd" placeholder="e.g. 2029" value="${escapeAttr(r.edu.degEnd)}" /></div>
+              <div class="form-group"><label>CGPA / percentage</label><input id="eDegScore" placeholder="e.g. 7.5" value="${escapeAttr(r.edu.degScore)}" /></div>
             </div>
           </div>
         </div>
-
         <div class="card">
           <div class="rb-card-head">
-            <div>
-              <h3>Technical skills</h3>
-              <p class="card-sub">Add one skill per row — just the name. They print as a comma-separated list.</p>
-            </div>
+            <div><h3>Technical skills</h3><p class="card-sub">Add one skill per row — just the name. They print as a comma-separated list.</p></div>
             <button type="button" class="btn btn-outline btn-sm" id="addSkillBtn">+ Add skill</button>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px">
             ${r.skillList.length === 0 ? `<p class="card-sub">No skills added yet. Click "+ Add skill".</p>` : r.skillList.map((skill, idx) => `
               <div class="rb-entry">
-                <div class="rb-entry-head">
-                  <span>ENTRY ${idx + 1}</span>
-                  <button type="button" class="rb-del-btn" title="Delete skill" onclick="removeResumeSkill(${idx})">${ICONS.trash}</button>
-                </div>
-                <div class="form-group">
-                  <label>Skill name</label>
-                  <input type="text" value="${escapeAttr(skill)}" placeholder="e.g. Python" oninput="updateResumeSkill(${idx}, this.value)" />
-                </div>
+                <div class="rb-entry-head"><span>ENTRY ${idx + 1}</span><button type="button" class="rb-del-btn" title="Delete skill" onclick="removeResumeSkill(${idx})">${ICONS.trash}</button></div>
+                <div class="form-group"><label>Skill name</label><input type="text" value="${escapeAttr(skill)}" placeholder="e.g. Python" oninput="updateResumeSkill(${idx}, this.value)" /></div>
               </div>
             `).join("")}
           </div>
         </div>
-
         ${entryCardHtml("projectList", "Project name", "e.g. Smart Agriculture System", "Describe what you built, tools used and result...", "Add project", "Projects", "One project per entry. Describe what you built, the tools you used and the result — one point per line.")}
-        ${entryCardHtml("internshipList", "Internship (organisation and role)", "e.g. Technical Intern – Sunex Technologies", "What you worked on and learned...", "Add internship", "Internship experience", "Write your internship in your own words — organisation, what you did and what changed because of it.")}
-        ${entryCardHtml("workList", "Role and organisation", "e.g. Team Lead – SkillConnect", "Your responsibilities and contributions...", "Add experience", "Work experience", "Any part-time, freelance or full-time work you want the recruiter to see.")}
+        ${entryCardHtml("internshipList", "Internship (organisation and role)", "e.g. Technical Intern – Company Name", "What you worked on and learned...", "Add internship", "Internship experience", "Write your internship in your own words — organisation, what you did and what changed because of it.")}
+        ${entryCardHtml("workList", "Role and organisation", "e.g. Team Lead – Organisation", "Your responsibilities and contributions...", "Add experience", "Work experience", "Any part-time, freelance or full-time work you want the recruiter to see.")}
         ${entryCardHtml("certList", "Certification", "e.g. IBM AI Fundamentals, 2026", "Key skills or outcomes from this certification...", "Add certification", "Certifications", "Add as many as you like, with what you learned or built.")}
         ${entryCardHtml("hackList", "Hackathon", "e.g. AgriTech Edition 2026", "What problem you solved and your outcome...", "Add hackathon", "Hackathons", "Include hackathons, innovation challenges and competitions.")}
         ${entryCardHtml("activityList", "Activity / Role", "e.g. College Magazine Contributor", "Describe your role and impact...", "Add activity", "Activities and positions of responsibility", "Clubs, volunteering, leadership or campus activities.")}
-
         <div class="card">
           <h3>Languages known</h3>
           <div class="rb-lang-row">
-            <input type="text" id="langInput" placeholder="e.g. English, Hindi, Kannada" />
+            <input type="text" id="langInput" placeholder="e.g. English, Kannada, Hindi" />
             <button type="button" class="btn btn-primary btn-sm" id="addLangBtn">+</button>
           </div>
           <div class="tags" style="margin-top:4px">
-            ${r.langList.length === 0 ? `<span class="card-sub">Nothing added yet.</span>` : r.langList.map((l, i) => `
-              <span class="rb-chip">${escapeAttr(l)} <button type="button" onclick="removeResumeLang(${i})">×</button></span>
-            `).join("")}
+            ${r.langList.length === 0 ? `<span class="card-sub">Nothing added yet.</span>` : r.langList.map((l, i) => `<span class="rb-chip">${escapeAttr(l)} <button type="button" onclick="removeResumeLang(${i})">×</button></span>`).join("")}
           </div>
         </div>
-
         <div class="card">
           <h3>Additional information</h3>
-          <div class="form-group">
-            <textarea id="rAdditional" rows="3" placeholder="Anything else a recruiter should know — availability, relocation preference, publications.">${escapeAttr(r.additional)}</textarea>
-          </div>
+          <div class="form-group"><textarea id="rAdditional" rows="3" placeholder="Anything else a recruiter should know — availability, relocation preference, publications.">${escapeAttr(r.additional)}</textarea></div>
         </div>
       </div>
 
@@ -1264,44 +1152,20 @@ function renderResume() {
   `;
 
   const bindIds = {
-    rName: v => r.name = v,
-    rEmail: v => r.email = v,
-    rPhone: v => r.phone = v,
-    rLoc: v => r.location = v,
-    rLinked: v => r.linkedin = v,
-    rGit: v => r.github = v,
-    rObj: v => r.objective = v,
-    rAdditional: v => r.additional = v,
-    eSslcSchool: v => r.edu.sslcSchool = v,
-    eSslcBoard: v => r.edu.sslcBoard = v,
-    eSslcYear: v => r.edu.sslcYear = v,
-    eSslcScore: v => r.edu.sslcScore = v,
-    ePucCollege: v => r.edu.pucCollege = v,
-    ePucStream: v => r.edu.pucStream = v,
-    ePucBoard: v => r.edu.pucBoard = v,
-    ePucYear: v => r.edu.pucYear = v,
-    ePucScore: v => r.edu.pucScore = v,
-    eDegName: v => r.edu.degName = v,
-    eDegCollege: v => r.edu.degCollege = v,
-    eDegBranch: v => r.edu.degBranch = v,
-    eDegStart: v => r.edu.degStart = v,
-    eDegEnd: v => r.edu.degEnd = v,
-    eDegScore: v => r.edu.degScore = v
+    rName: v => r.name = v, rEmail: v => r.email = v, rPhone: v => r.phone = v,
+    rLoc: v => r.location = v, rLinked: v => r.linkedin = v, rGit: v => r.github = v,
+    rObj: v => r.objective = v, rAdditional: v => r.additional = v,
+    eSslcSchool: v => r.edu.sslcSchool = v, eSslcBoard: v => r.edu.sslcBoard = v, eSslcYear: v => r.edu.sslcYear = v, eSslcScore: v => r.edu.sslcScore = v,
+    ePucCollege: v => r.edu.pucCollege = v, ePucStream: v => r.edu.pucStream = v, ePucBoard: v => r.edu.pucBoard = v, ePucYear: v => r.edu.pucYear = v, ePucScore: v => r.edu.pucScore = v,
+    eDegName: v => r.edu.degName = v, eDegCollege: v => r.edu.degCollege = v, eDegBranch: v => r.edu.degBranch = v, eDegStart: v => r.edu.degStart = v, eDegEnd: v => r.edu.degEnd = v, eDegScore: v => r.edu.degScore = v
   };
   Object.entries(bindIds).forEach(([id, setter]) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("input", e => { setter(e.target.value); drawResumePreview(); });
   });
 
-  document.getElementById("rTemplate").addEventListener("change", e => {
-    r.template = e.target.value;
-    drawResumePreview();
-  });
-
-  document.getElementById("addSkillBtn").addEventListener("click", () => {
-    r.skillList.push("");
-    renderResume();
-  });
+  document.getElementById("rTemplate").addEventListener("change", e => { r.template = e.target.value; drawResumePreview(); });
+  document.getElementById("addSkillBtn").addEventListener("click", () => { r.skillList.push(""); renderResume(); });
 
   const addLang = () => {
     const input = document.getElementById("langInput");
@@ -1312,14 +1176,9 @@ function renderResume() {
     renderResume();
   };
   document.getElementById("addLangBtn").addEventListener("click", addLang);
-  document.getElementById("langInput").addEventListener("keydown", e => {
-    if (e.key === "Enter") { e.preventDefault(); addLang(); }
-  });
-
-  document.getElementById("saveResumeBtn").addEventListener("click", () => {
-    saveState();
-    showToast("Resume saved");
-  });
+  document.getElementById("langInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addLang(); } });
+  document.getElementById("clearResumeBtn").addEventListener("click", () => { state.resume = {}; localStorage.removeItem("cc_resume"); renderResume(); showToast("Resume cleared"); });
+  document.getElementById("saveResumeBtn").addEventListener("click", () => { saveState(); showToast("Resume saved"); });
 
   drawResumePreview();
 }
@@ -1340,17 +1199,7 @@ function drawResumePreview() {
   const renderSectionEntries = (heading, arr) => {
     const valid = (arr || []).filter(x => (x.title || "").trim() || (x.desc || "").trim());
     if (!valid.length) return "";
-    return `
-      <div class="rp-section">
-        <h4>${heading}</h4>
-        ${valid.map(item => `
-          <div class="rp-item">
-            ${item.title ? `<strong>${escapeAttr(item.title)}</strong>` : ""}
-            ${item.desc ? `<ul>${item.desc.split("\n").map(l => l.trim()).filter(Boolean).map(l => `<li>${escapeAttr(l)}</li>`).join("")}</ul>` : ""}
-          </div>
-        `).join("")}
-      </div>
-    `;
+    return `<div class="rp-section"><h4>${heading}</h4>${valid.map(item => `<div class="rp-item">${item.title ? `<strong>${escapeAttr(item.title)}</strong>` : ""}${item.desc ? `<ul>${item.desc.split("\n").map(l => l.trim()).filter(Boolean).map(l => `<li>${escapeAttr(l)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>`;
   };
 
   const e = r.edu || {};
@@ -1363,10 +1212,20 @@ function drawResumePreview() {
   const cleanSkills = (r.skillList || []).map(s => s.trim()).filter(Boolean).join(", ");
   const contactLine1 = [r.email, r.phone, r.location].filter(Boolean).map(escapeAttr).join(" · ");
   const contactLine2 = [r.linkedin, r.github].filter(Boolean).map(escapeAttr).join(" · ");
+  const hasContent = r.name || contactLine1 || r.objective || eduHtml || cleanSkills ||
+    (r.projectList && r.projectList.length) || (r.internshipList && r.internshipList.length) ||
+    (r.workList && r.workList.length) || (r.certList && r.certList.length) ||
+    (r.hackList && r.hackList.length) || (r.activityList && r.activityList.length) ||
+    (r.langList && r.langList.length) || r.additional;
+
+  if (!hasContent) {
+    preview.innerHTML = `<div class="rp-empty">Start filling out the form on the left to see your live ATS-friendly resume preview here.</div>`;
+    return;
+  }
 
   preview.innerHTML = `
-    <h2>${escapeAttr((r.name || "").toUpperCase())}</h2>
-    <div class="resume-contact">${contactLine1}${contactLine2 ? `<br/>${contactLine2}` : ""}</div>
+    ${r.name ? `<h2>${escapeAttr(r.name.toUpperCase())}</h2>` : ""}
+    ${contactLine1 || contactLine2 ? `<div class="resume-contact">${contactLine1}${contactLine2 ? `<br/>${contactLine2}` : ""}</div>` : ""}
     ${r.objective ? `<div class="rp-section"><h4>Career Objective</h4><p>${escapeAttr(r.objective)}</p></div>` : ""}
     ${eduHtml ? `<div class="rp-section"><h4>Education</h4>${eduHtml}</div>` : ""}
     ${cleanSkills ? `<div class="rp-section"><h4>Technical Skills</h4><p>${escapeAttr(cleanSkills)}</p></div>` : ""}
@@ -1381,9 +1240,6 @@ function drawResumePreview() {
   `;
 }
 
-// =========================================================
-// OTHER WORKSPACE PAGES
-// =========================================================
 function renderApplications() {
   const apps = state.applications;
   document.getElementById("workspaceContent").innerHTML = `
@@ -1437,26 +1293,53 @@ function renderNotifications() {
 }
 
 function renderProfile() {
-  const u = state.user || { name: "Student", email: "", branch: "ECE", year: "2029" };
+  const u = state.user || { name: "", email: "", branch: "ECE", year: "2029" };
+  const p = state.profile || {};
   document.getElementById("workspaceContent").innerHTML = `
     <div class="eyebrow">STUDENT PROFILE</div>
-    <h1 class="page-title">Your academic details</h1>
-    <div class="card" style="margin-bottom:18px">
-      <h3>Basic details</h3>
+    <h1 class="page-title">Create or update your profile</h1>
+    <form class="card" id="profileForm" style="margin-bottom:18px">
+      <h3>Academic &amp; basic details</h3>
       <div class="form-row">
-        <div class="form-group"><label>Full name</label><input value="${u.name}" /></div>
-        <div class="form-group"><label>Email</label><input value="${u.email}" disabled /></div>
-        <div class="form-group"><label>Branch</label><input value="${u.branch || 'ECE'}" /></div>
-        <div class="form-group"><label>Graduation year</label><input value="${u.year || '2029'}" /></div>
+        <div class="form-group"><label>Full name</label><input id="pName" value="${escapeAttr(p.name || u.name)}" placeholder="Enter your full name" /></div>
+        <div class="form-group"><label>Email</label><input id="pEmail" value="${escapeAttr(p.email || u.email)}" placeholder="you@college.edu" /></div>
+        <div class="form-group"><label>Phone number</label><input id="pPhone" value="${escapeAttr(p.phone || "")}" placeholder="+91 ..." /></div>
+        <div class="form-group"><label>College name</label><input id="pCollege" value="${escapeAttr(p.college || "")}" placeholder="Your college name" /></div>
+        <div class="form-group"><label>University</label><input id="pUniv" value="${escapeAttr(p.univ || "")}" placeholder="e.g. VTU" /></div>
+        <div class="form-group"><label>Branch</label><input id="pBranch" value="${escapeAttr(p.branch || u.branch || "")}" placeholder="e.g. ECE / CSE" /></div>
+        <div class="form-group"><label>Current semester</label><input id="pSem" value="${escapeAttr(p.sem || "")}" placeholder="e.g. 3rd Semester" /></div>
+        <div class="form-group"><label>Graduation year</label><input id="pYear" value="${escapeAttr(p.year || u.year || "")}" placeholder="e.g. 2029" /></div>
       </div>
-    </div>
-    <div class="card">
-      <h3>Career preferences</h3>
-      <div class="form-group"><label>Career interests</label><input placeholder="Software development, VLSI design" /></div>
-      <div class="form-group"><label>Technical skills</label><input value="${(state.resume.skillList || []).join(', ')}" /></div>
-      <button class="btn btn-primary btn-sm" style="align-self:flex-start" onclick="showToast('Profile updated')">Save profile</button>
-    </div>
+      <h3 style="margin-top:8px">Career preferences</h3>
+      <div class="form-group"><label>Career interests</label><input id="pInterests" value="${escapeAttr(p.interests || "")}" placeholder="e.g. Software development, Embedded Systems, VLSI" /></div>
+      <div class="form-group"><label>Preferred job roles</label><input id="pRoles" value="${escapeAttr(p.roles || "")}" placeholder="e.g. SDE, Firmware Engineer" /></div>
+      <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start">Save profile</button>
+    </form>
   `;
+
+  document.getElementById("profileForm").addEventListener("submit", e => {
+    e.preventDefault();
+    state.profile = {
+      name: document.getElementById("pName").value.trim(),
+      email: document.getElementById("pEmail").value.trim(),
+      phone: document.getElementById("pPhone").value.trim(),
+      college: document.getElementById("pCollege").value.trim(),
+      univ: document.getElementById("pUniv").value.trim(),
+      branch: document.getElementById("pBranch").value.trim(),
+      sem: document.getElementById("pSem").value.trim(),
+      year: document.getElementById("pYear").value.trim(),
+      interests: document.getElementById("pInterests").value.trim(),
+      roles: document.getElementById("pRoles").value.trim()
+    };
+    if (state.profile.name && state.user) {
+      state.user.name = state.profile.name;
+      localStorage.setItem("cc_user", JSON.stringify(state.user));
+      document.getElementById("userNameLabel").textContent = state.profile.name;
+      document.getElementById("userAvatar").textContent = state.profile.name[0].toUpperCase();
+    }
+    saveState();
+    showToast("Profile saved");
+  });
 }
 
 function renderAdmin() {
@@ -1496,9 +1379,6 @@ function renderAdmin() {
   `;
 }
 
-// =========================================================
-// INIT
-// =========================================================
 buildSidebar();
 initAuth();
 if (state.user) enterApp("home");
